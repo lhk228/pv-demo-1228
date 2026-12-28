@@ -32,10 +32,11 @@
     { id: 'A-02', entry: 'platform', title: '이관 검수', roles: ['운영자'], flow: 'item', scene: 6 },
     { id: 'A-03', entry: 'platform', title: '채점 배정 현황', roles: ['채점 책임자'], flow: 'score', scene: 9 },
     { id: 'A-04', entry: 'platform', title: '채점 비교·신뢰도', roles: ['채점 책임자'], flow: null, scene: 9 },
-    { id: 'A-05', entry: 'platform', title: '객관식 분석표', roles: ['분석 담당'], flow: null, scene: 10 },
+    { id: 'A-05', entry: 'platform', title: '객관식 시험 분석', roles: ['분석 담당'], flow: null, scene: 10 },
     { id: 'A-06', entry: 'platform', title: '척도 변환표', roles: ['분석 담당'], flow: null, scene: 10 },
     { id: 'A-07', entry: 'platform', title: '성능 현황판', roles: ['운영자'], flow: null, scene: 11 },
     { id: 'A-08', entry: 'platform', title: '처리 이력·계보', roles: ['운영자','채점 책임자'], flow: null, scene: 11 },
+    { id: 'A-09', entry: 'platform', title: '관리자 대시보드', roles: ['운영자'], flow: null, adminOnly: true },
   ];
 
   const ITEM_STEPS = ['출제조건', 'AI 생성', 'AI 사전검토', '위원 검토', '위원회 승인', '이관'];
@@ -233,6 +234,30 @@
       opts: (() => { const r = [p]; let rest = 1 - p; const w = [0.45, 0.35, 0.2]; w.forEach(x => r.push(+(rest * x).toFixed(2))); return r; })() });
   });
 
+  // 회차별 응시·합격 (모의 값 — 실제 통계가 아니다. 실제 값은 발주처 시험 운영 시스템에서 받는다, 확인 필요)
+  // 구조: 연도 · 그해 회차 · 응시자 수 · 합격자 수. 연도 값은 화면에서 회차를 더해 만든다
+  const EXAMS = [
+    [2023, 1, 14820, 9310], [2023, 2, 16240, 10050], [2023, 3, 15380, 9870], [2023, 4, 17110, 10420],
+    [2024, 1, 18560, 11730], [2024, 2, 19940, 12210], [2024, 3, 18820, 11960], [2024, 4, 21350, 12890],
+    [2025, 1, 22780, 14020], [2025, 2, 24410, 14630], [2025, 3, 23590, 14480], [2025, 4, 26120, 15540],
+    [2026, 1, 27460, 16870], [2026, 2, 29380, 17420], [2026, 3, 28150, 17090], [2026, 4, 31240, 18330],
+  ].map(([year, round, takers, passed], i) => ({ key: `${year}-${round}`, year, round, takers, passed, shift: [0, -0.04, 0.03, -0.02, 0.05, -0.05, 0.02, 0.01][i % 8] }));
+
+  // 회차별 객관식 통계 (예시) — 같은 20문항 틀에서 회차마다 정답률만 조금씩 달리 만든다
+  function mcqOf(key) {
+    const ex = EXAMS.find((e) => e.key === key) || EXAMS[EXAMS.length - 1];
+    return MCQ.map((m, i) => {
+      const p = +Math.min(0.95, Math.max(0.15, m.p + ex.shift * (i % 3 === 0 ? 1 : i % 3 === 1 ? 0.6 : -0.4))).toFixed(2);
+      const b = +(((0.5 - p) * 4)).toFixed(2);
+      const flags = [];
+      if (m.disc < 0.2) flags.push('변별도 낮음');
+      if (m.fit > 1.2) flags.push('적합도 벗어남');
+      if (p > 0.9) flags.push('너무 쉬움');
+      const opts = (() => { const r = [p]; const rest = 1 - p; [0.45, 0.35, 0.2].forEach((x) => r.push(+(rest * x).toFixed(2))); return r; })();
+      return { ...m, p, b, flags, opts };
+    });
+  }
+
   // 척도 변환표 (예시, 원점수 200점 만점 가정)
   const CONVERT = [];
   for (let raw = 40; raw <= 200; raw += 20) {
@@ -271,5 +296,5 @@
     { m: 'LoRA', qwk: '0.82', adj: '95%', smd: '0.06' },
   ];
 
-  window.DATA = { ROLES, ENTRIES, PAGES, ITEM_STEPS, SCORE_STEPS, FUNCS, LAYERS, COND, RULE_NAMES, INST, ITEMS, META, WRITING, SPEAKING, CONF_LABEL, MCQ, CONVERT, PERF, CROSS, SCENARIOS, MODEL_CMP };
+  window.DATA = { ROLES, ENTRIES, PAGES, ITEM_STEPS, SCORE_STEPS, FUNCS, LAYERS, COND, RULE_NAMES, INST, ITEMS, META, WRITING, SPEAKING, CONF_LABEL, MCQ, EXAMS, mcqOf, CONVERT, PERF, CROSS, SCENARIOS, MODEL_CMP };
 })();

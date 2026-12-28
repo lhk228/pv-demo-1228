@@ -18,6 +18,8 @@
     lock: '<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     reset: '<svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 105-5H5M5 1v2.5H7.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     swap: '<svg viewBox="0 0 16 16"><path d="M3 5h9l-2.5-2.5M13 11H4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    bars: '<svg viewBox="0 0 16 16"><path d="M3 13V8M6.5 13V4M10 13V7M13.5 13V5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    cal: '<svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
     doc: '<svg viewBox="0 0 16 16"><path d="M10 2l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   };
 
@@ -44,7 +46,7 @@
     const s = {
       role: '출제위원', cond: null, genAt: null,
       items: {}, answers: {}, log: [], expired: false,
-      sel: { item: 'Q3', w: 'W02', s: 'S02', mcq: 5, lin: 'Q3', wtab: 'wait', ftab: 'json' },
+      sel: { item: 'Q3', w: 'W02', s: 'S02', mcq: 5, lin: 'Q3', wtab: 'wait', ftab: 'json', exam: D.EXAMS[D.EXAMS.length - 1].key }, dash: 'round',
       hideAi: C.hideAiScoreByDefault, view: C.writingDefaultView, corr: !C.speakingCorrectionCollapsed,
       tags: C.showProductTags, caption: C.showSceneCaption, showIds: false, tour: { on: false, step: 0 }, meta: {}, sampled: {},
     };
@@ -80,6 +82,8 @@
     out.sel.wtab = pick(out.sel.wtab, ['wait', 'done'], 'wait');
     out.sel.ftab = pick(out.sel.ftab, ['json', 'csv'], 'json');
     out.view = pick(out.view, ['raw', 'norm'], f.view);
+    out.sel.exam = pick(out.sel.exam, D.EXAMS.map((e) => e.key), f.sel.exam);
+    out.dash = pick(out.dash, ['round', 'year'], f.dash);
     const STAGES = ['gen', 'review', 'revise', 'judge', 'approve', 'transfer', 'done', 'discarded'];
     out.items = {}; Object.entries(v.items || {}).forEach(([k, it]) => { if (ids(D.ITEMS).includes(k) && it && STAGES.includes(it.stage)) out.items[k] = { applied: [], ...it, applied: Array.isArray(it.applied) ? it.applied : [] }; });
     out.answers = { ...f.answers }; Object.entries(v.answers || {}).forEach(([k, a]) => { if (out.answers[k] && a && ['ai', 'assigned', 'third', 'final'].includes(a.stage)) out.answers[k] = { ...f.answers[k], ...a }; });
@@ -153,6 +157,7 @@
   // 작은 도움말 — 마우스를 올리거나 키보드로 고르면 한 줄 설명이 뜬다(자리 차지 없음)
   const help = (t, end) => `<span class="help${end ? ' end' : ''}" tabindex="0" role="img" aria-label="${esc(t)}" data-tip="${esc(t)}">?</span>`;
   const METRIC_TIP = { '가중 일치도': 'AI와 전문가 점수가 얼마나 같은지예요. 1에 가까울수록 좋아요', '인접 일치율': '두 점수가 같거나 한 칸 차이 안인 비율이에요', '평균 점수 차이': 'AI가 전체적으로 후하거나 짠 정도예요. 0에 가까울수록 좋아요' };
+  const MCQ_TIP = { '정답률': '문항을 맞힌 응시자 비율이에요. 높을수록 쉬운 문항이에요', '난이도': '문항반응이론으로 잰 어려운 정도예요. 0이 보통이고 클수록 어려워요', '변별도': '잘하는 응시자와 못하는 응시자를 가르는 정도예요. 0.2보다 낮으면 점검해요', '추측도': '모르고 찍어서 맞힐 가능성이에요. 낮을수록 좋아요', '적합도': '통계 모형과 맞는 정도예요. 1에 가까울수록 좋고 1.2를 넘으면 점검해요' };
   // 같은 원 모양을 쓰는 이력 목록 위의 범례 — layers 를 주면 처리 층 꼬리표도 함께
   const lineageLegend = (layers) => `<div class="legend"><span class="lgi"><i class="lg-dot hum" aria-hidden="true"></i>사람 결정</span><span class="lgi"><i class="lg-dot" aria-hidden="true"></i>AI·시스템 자동 처리</span>${layers ? `<span class="lg-sep" aria-hidden="true"></span><span class="lgi"><span class="layer l1">${D.LAYERS[1]}</span>위원·운영자 화면</span><span class="lgi"><span class="layer l2">${D.LAYERS[2]}</span>제품 연결·기록</span><span class="lgi"><span class="layer l3">${D.LAYERS[3]}</span>AI 제품</span>` : ''}</div>`;
 
@@ -347,7 +352,7 @@
   }
   function sideHTML(r) {
     const entry = r === 'home' ? D.ROLES[S.role].entry : page(r).entry;
-    const links = D.PAGES.filter((p) => p.entry === entry).map((p) =>
+    const links = D.PAGES.filter((p) => p.entry === entry && (!p.adminOnly || p.roles.includes(S.role))).map((p) =>
       `<a class="navlink ${p.id === r ? 'on' : ''} ${p.roles.includes(S.role) ? 'mine' : ''}" href="#/${p.id}" title="${p.roles.includes(S.role) ? '지금 역할의 화면' : p.roles.join('·') + ' 화면'}"><span class="nid">${p.id}</span>${p.title}<span class="dot"></span></a>`).join('');
     return `
       <div class="side-title">${D.ENTRIES[entry].name}</div>
@@ -981,13 +986,24 @@
       <polyline class="curve draw" pathLength="1" points="${pts.join(' ')}"/><circle class="draw-end" cx="310" cy="${endY.toFixed(1)}" r="3.5" fill="#0054A3"/></svg>`;
   }
   V['A-05'] = (p) => {
-    const it = D.MCQ[S.sel.mcq - 1];
-    return `${pageHead(p, '회차 문항 통계를 보고 점검할 문항을 골라요. 문항을 누르면 곡선을 볼 수 있어요.', `<button class="btn btn-line btn-sm" data-act="nav" data-to="A-06">척도 변환표${ICON.arrow}</button>`)}${viewOnly(p)}
+    const ex = D.EXAMS.find((e) => e.key === S.sel.exam) || D.EXAMS[D.EXAMS.length - 1];
+    const list = D.mcqOf(ex.key); const it = list[S.sel.mcq - 1];
+    const avg = list.reduce((a, x) => a + x.p, 0) / list.length; const flagged = list.filter((x) => x.flags.length).length;
+    const pick = selHTML({ value: ex.key, label: '분석할 회차', change: 'exam', options: D.EXAMS.slice().reverse().map((e) => ({ value: e.key, label: `${e.year}년 ${e.round}회차` })) });
+    const th = (n, end) => `<th class="num">${n}${help(MCQ_TIP[n], end)}</th>`;
+    return `${pageHead({ ...p, title: `${ex.year}년 ${ex.round}회차 시험 분석` }, '회차를 고르면 요약과 문항 통계가 바뀌어요. 문항을 누르면 오른쪽에서 곡선을 볼 수 있어요.', `${pick}<button class="btn btn-line btn-sm" data-act="nav" data-to="A-06">척도 변환표${ICON.arrow}</button>`)}${viewOnly(p)}
+      <div class="stats" data-key="mcq-sum-${ex.key}">
+        <div class="stat"><div class="lab">응시자 수 ${mock()}</div><div class="val">${ex.takers.toLocaleString('ko-KR')}<small>명</small></div></div>
+        <div class="stat"><div class="lab">문항 수 ${mock()}</div><div class="val">${list.length}<small>문항</small></div></div>
+        <div class="stat"><div class="lab">평균 정답률${help(MCQ_TIP['정답률'])} ${mock()}</div><div class="val">${(avg * 100).toFixed(1)}%</div></div>
+        <div class="stat"><div class="lab">점검할 문항 ${mock()}</div><div class="val">${flagged}<small>문항</small></div></div>
+      </div>
       <div class="cols cols-2-1">
-        <div class="panel"><div class="panel-pad" style="padding-bottom:4px"><div class="sec-title">문항 목록 ${mock()} <span class="aside">${tag('통계 분석 · 오픈소스 R·Python')} 점검 대상 ${D.MCQ.filter((x) => x.flags.length).length}건</span></div></div>
-          <table class="table"><thead><tr><th>번호</th><th class="num">정답률</th><th class="num">난이도</th><th class="num">변별도</th><th class="num">추측도</th><th class="num">적합도</th><th>점검</th></tr></thead>
-          <tbody>${D.MCQ.map((x) => `<tr tabindex="0" class="click ${x.no === S.sel.mcq ? 'pick' : ''}" data-act="pickMcq" data-no="${x.no}"><td>${x.no}</td><td class="num">${x.p.toFixed(2)}</td><td class="num">${x.b.toFixed(2)}</td><td class="num">${x.disc.toFixed(2)}</td><td class="num">${x.c.toFixed(2)}</td><td class="num">${x.fit.toFixed(2)}</td><td>${x.flags.map((f) => `<span class="chip check">${f}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div>
-        <div class="panel panel-pad" style="align-self:start;position:sticky;top:0"><div class="sec-title">${it.no}번 문항특성곡선 ${mock()}</div>${icc(it)}
+        <div class="panel"><div class="panel-pad" style="padding-bottom:4px"><div class="sec-title">문항별 통계 ${mock()} <span class="aside">${tag('통계 분석 · 오픈소스 R·Python')}</span></div>
+          <p class="hint" style="margin:0">변별도가 0.2보다 낮거나 적합도가 1.2를 넘거나 정답률이 0.9를 넘으면 점검할 문항으로 표시해요</p></div>
+          <table class="table mcq-table"><thead><tr><th>번호</th>${th('정답률')}${th('난이도')}${th('변별도')}${th('추측도')}${th('적합도', 1)}<th>판단</th></tr></thead>
+          <tbody>${list.map((x) => `<tr tabindex="0" class="click ${x.no === S.sel.mcq ? 'pick' : ''}" data-act="pickMcq" data-no="${x.no}"><td>${x.no}</td><td class="num">${x.p.toFixed(2)}</td><td class="num">${x.b.toFixed(2)}</td><td class="num">${x.disc.toFixed(2)}</td><td class="num">${x.c.toFixed(2)}</td><td class="num">${x.fit.toFixed(2)}</td><td>${x.flags.length ? x.flags.map((f) => `<span class="chip check">${f}</span>`).join(' ') : '<span class="chip pass">양호</span>'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="panel panel-pad" style="align-self:start;position:sticky;top:0"><div class="sec-title">${it.no}번 문항특성곡선 ${mock()}</div>${icc(it).replace('data-key="icc-', `data-key="icc-${ex.key}-`)}
           <p class="hint">점선은 난이도 ${it.b.toFixed(2)} 자리예요.</p>
           <div class="sec-title" style="margin-top:14px">선택지 반응 비율</div>
           ${it.opts.map((v, i) => `<div class="score-row" data-key="opt-${it.no}-${i}"><span class="muted">${NUM[i]}${i === 0 ? ' 정답' : ''}</span><div class="bar"><i style="width:${v * 100}%;${i ? 'background:var(--sub)' : ''}"></i></div><b>${Math.round(v * 100)}%</b></div>`).join('')}
@@ -1061,6 +1077,82 @@
       </div>`;
   };
 
+
+  /* A-09 관리자 대시보드 — 운영자만. 회차별·연도별 응시자 수와 합격률(모의 값) */
+  const fmtN = (n) => n.toLocaleString('ko-KR');
+  const passRate = (r) => r.passed / r.takers; // 합격자 합 ÷ 응시자 합(회차 합격률을 평균 내지 않는다)
+  function examRows(view) {
+    if (view === 'round') return D.EXAMS.map((e) => ({ k: e.key, lab: `${e.round}회`, grp: e.round === 1 ? `${e.year}년` : '', full: `${e.year}년 ${e.round}회차`, takers: e.takers, passed: e.passed, n: 1 }));
+    return [...new Set(D.EXAMS.map((e) => e.year))].map((y) => {
+      const list = D.EXAMS.filter((e) => e.year === y);
+      return { k: String(y), lab: `${y}년`, grp: '', full: `${y}년 회차 ${list.length}개 합계`, takers: list.reduce((a, e) => a + e.takers, 0), passed: list.reduce((a, e) => a + e.passed, 0), n: list.length };
+    });
+  }
+  // 눈금 4칸이 딱 떨어지는 맨 위 값 — 한 칸 크기를 1·2·2.5·3·4·5·10 × 10ⁿ 중에서 고른다
+  function niceTop(v) { const raw = v / 4, m = Math.pow(10, Math.floor(Math.log10(raw))); const st = [1, 2, 2.5, 3, 4, 5, 10].find((k) => k * m >= raw) * m; return st * 4; }
+  function takersChart(rows, view) {
+    const W = 560, H = 200, L = 52, R = 8, T = 18, B = view === 'round' ? 36 : 22, ph = H - T - B;
+    const top = niceTop(Math.max(...rows.map((r) => r.takers)) * 1.08), bw = (W - L - R) / rows.length, w = Math.min(34, bw * 0.6);
+    const Y = (v) => T + (1 - v / top) * ph;
+    return `<svg class="chart dash-chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${view === 'round' ? '회차별' : '연도별'} 응시자 수 막대 차트" data-key="takers-${view}">
+      ${[0, 1, 2, 3, 4].map((i) => { const v = (top / 4) * i; return `<line class="${i ? 'grid' : 'axis'}" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 3}" text-anchor="end">${fmtN(v)}</text>`; }).join('')}
+      ${rows.map((r, i) => { const x = L + bw * i + (bw - w) / 2, y = Y(r.takers); const last = i === rows.length - 1;
+        return `<g class="bar-g" data-ctip="${r.full} · 응시자 ${fmtN(r.takers)}명"><rect class="hit" x="${L + bw * i}" y="${T}" width="${bw}" height="${ph}"/><rect class="vbar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(T + ph - y).toFixed(1)}" rx="3" style="animation-delay:${i * 35}ms"/>
+          ${view === 'year' || last ? `<text class="vlab" x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle">${fmtN(r.takers)}</text>` : ''}
+          <text x="${(x + w / 2).toFixed(1)}" y="${H - B + 13}" text-anchor="middle">${r.lab}</text>${r.grp ? `<text class="grp" x="${(L + bw * i + 2).toFixed(1)}" y="${H - 4}">${r.grp}</text>` : ''}</g>`; }).join('')}
+    </svg>`;
+  }
+  function rateChart(rows, view) {
+    const W = 560, H = 200, L = 52, R = 8, T = 18, B = view === 'round' ? 36 : 22, ph = H - T - B;
+    const rs = rows.map(passRate), lo = Math.floor(Math.min(...rs) * 20) / 20 - 0.05, hi = Math.ceil(Math.max(...rs) * 20) / 20 + 0.05;
+    const bw = (W - L - R) / rows.length, X = (i) => L + bw * i + bw / 2, Y = (v) => T + (1 - (v - lo) / (hi - lo)) * ph;
+    const ticks = []; for (let v = lo; v <= hi + 1e-9; v += 0.05) ticks.push(+v.toFixed(2));
+    const lastI = rows.length - 1;
+    return `<svg class="chart dash-chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${view === 'round' ? '회차별' : '연도별'} 합격률 선 차트" data-key="rate-${view}">
+      ${ticks.map((v, i) => `<line class="${i ? 'grid' : 'axis'}" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 3}" text-anchor="end">${Math.round(v * 100)}%</text>`).join('')}
+      <polyline class="curve draw" pathLength="1" points="${rows.map((r, i) => `${X(i).toFixed(1)},${Y(rs[i]).toFixed(1)}`).join(' ')}"/>
+      ${rows.map((r, i) => `<g class="pt-g" data-ctip="${r.full} · 합격률 ${(rs[i] * 100).toFixed(1)}% (합격 ${fmtN(r.passed)}명 ÷ 응시 ${fmtN(r.takers)}명)"><rect class="hit" x="${L + bw * i}" y="${T}" width="${bw}" height="${ph}"/><circle class="draw-dot" cx="${X(i).toFixed(1)}" cy="${Y(rs[i]).toFixed(1)}" r="4" style="animation-delay:${300 + i * (700 / rows.length)}ms"/>
+        ${view === 'year' || i === lastI ? `<text class="vlab" x="${X(i).toFixed(1)}" y="${(Y(rs[i]) - 9).toFixed(1)}" text-anchor="middle">${(rs[i] * 100).toFixed(1)}%</text>` : ''}
+        <text x="${X(i).toFixed(1)}" y="${H - B + 13}" text-anchor="middle">${r.lab}</text>${r.grp ? `<text class="grp" x="${(L + bw * i + 2).toFixed(1)}" y="${H - 4}">${r.grp}</text>` : ''}</g>`).join('')}
+    </svg>`;
+  }
+  V['A-09'] = (p) => {
+    if (!can(p.id)) {
+      const home = D.ROLES[S.role].home;
+      return `${pageHead(p, '운영자만 들어올 수 있는 화면이에요.')}
+        <div class="panel"><div class="empty denied anim"><span class="denied-ic">${ICON.lock}</span><p class="et">이 화면을 볼 권한이 없어요</p>
+          <p class="es">관리자 대시보드는 운영자 역할로만 열려요. 지금 역할(${esc(S.role)})로는 들어올 수 없어요</p>
+          <button class="btn btn-main btn-sm" data-act="nav" data-to="${home}">${ICON.back}내 첫 화면으로 돌아가기</button></div></div>`;
+    }
+    const view = S.dash, rows = examRows(view), all = examRows('year');
+    const tT = all.reduce((a, r) => a + r.takers, 0), tP = all.reduce((a, r) => a + r.passed, 0);
+    const lastR = D.EXAMS[D.EXAMS.length - 1], prevR = D.EXAMS[D.EXAMS.length - 2], diff = lastR.takers - prevR.takers;
+    const seg = `<span class="seg dash-seg" role="group" aria-label="보기 단위"><button type="button" class="${view === 'round' ? 'on' : ''}" data-act="dashView" data-v="round" aria-pressed="${view === 'round'}">${ICON.bars}회차별</button><button type="button" class="${view === 'year' ? 'on' : ''}" data-act="dashView" data-v="year" aria-pressed="${view === 'year'}">${ICON.cal}연도별</button></span>`;
+    const span = `${D.EXAMS[0].year}~${lastR.year}년 ${D.EXAMS.length}개 회차`;
+    return `${pageHead(p, '회차별·연도별 응시자 수와 합격률을 한눈에 봐요. 값은 모두 예시예요.', seg)}
+      <div class="stats">
+        <div class="stat"><div class="lab">누적 응시자 ${mock()}</div><div class="val">${fmtN(tT)}<small>명</small></div></div>
+        <div class="stat"><div class="lab">누적 합격자 ${mock()}</div><div class="val">${fmtN(tP)}<small>명</small></div></div>
+        <div class="stat"><div class="lab">전체 합격률${help('전체 합격자 수를 전체 응시자 수로 나눈 값이에요. 회차 합격률의 평균이 아니에요')} ${mock()}</div><div class="val">${(tP / tT * 100).toFixed(1)}%</div></div>
+        <div class="stat"><div class="lab">최근 회차 응시자${help(`${lastR.year}년 ${lastR.round}회차 값이에요. 앞 회차보다 ${diff >= 0 ? '+' : ''}${fmtN(diff)}명`, 1)} ${mock()}</div><div class="val">${fmtN(lastR.takers)}<small>명</small></div></div>
+      </div>
+      <div class="cols cols-2 dash-cols">
+        <div class="panel panel-pad"><div class="sec-title">${view === 'round' ? '회차별' : '연도별'} 응시자 수 ${mock()} <span class="aside">${span}</span></div>${takersChart(rows, view)}</div>
+        <div class="panel panel-pad"><div class="sec-title">${view === 'round' ? '회차별' : '연도별'} 합격률 ${mock()} <span class="aside">합격자 ÷ 응시자</span></div>${rateChart(rows, view)}</div>
+      </div>
+      <div class="panel" style="margin-top:16px"><div class="panel-pad" style="padding-bottom:4px"><div class="sec-title">${view === 'round' ? '회차별' : '연도별'} 수치 ${mock()} <span class="aside">${view === 'year' ? '연도 값은 그해 회차를 더한 값이고, 합격률은 합격자 합을 응시자 합으로 나눠요' : '차트에 마우스를 올려도 같은 값이 보여요'}</span></div></div>
+        <table class="table" data-key="dash-table-${view}"><thead><tr><th>${view === 'round' ? '회차' : '연도'}</th>${view === 'year' ? '<th class="num">회차 수</th>' : ''}<th class="num">응시자</th><th class="num">합격자</th><th class="num">합격률</th></tr></thead>
+        <tbody>${rows.slice().reverse().map((r) => `<tr><td>${r.full.replace(/ 회차 \d+개 합계$/, '')}</td>${view === 'year' ? `<td class="num">${r.n}</td>` : ''}<td class="num">${fmtN(r.takers)}</td><td class="num">${fmtN(r.passed)}</td><td class="num">${(passRate(r) * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>`;
+  };
+
+  /* 차트 말풍선 — 막대·점 위에 마우스를 올리면 값이 뜬다(표에도 같은 값) */
+  const ctip = document.createElement('div'); ctip.className = 'chart-tip'; ctip.setAttribute('role', 'tooltip'); document.body.appendChild(ctip);
+  document.addEventListener('pointerover', (e) => {
+    const g = e.target.closest && e.target.closest('[data-ctip]'); if (!g) { ctip.classList.remove('show'); return; }
+    const mark = g.querySelector('.vbar, .draw-dot') || g; const r = mark.getBoundingClientRect();
+    ctip.textContent = g.dataset.ctip; ctip.style.left = (r.left + r.width / 2) + 'px'; ctip.style.top = r.top + 'px'; ctip.classList.add('show');
+  });
+  document.addEventListener('scroll', () => ctip.classList.remove('show'), true);
 
   /* 디자인시스템 — 외형만 보여 준다 */
   const dsRow = (title, desc, body) => `<section class="ds-row"><div class="ds-head"><h2>${title}</h2><p>${desc}</p></div><div class="ds-body">${body}</div></section>`;
@@ -1467,7 +1559,7 @@
     const pg = $('#page');
     const routeChanged = r !== lastRoute;
     if (r !== lastRoute) {
-      selClose();
+      selClose(); ctip.classList.remove('show');
       if (lastRoute !== null) dissolveOut(pg, main);
       // 같은 클래스를 다시 넣으면 애니메이션이 다시 돌지 않아, 한 번 떼고 다시 붙인다
       pg.className = r === 'home' ? '' : 'page'; void pg.offsetWidth;
@@ -1711,6 +1803,7 @@
     seg: (d) => { play.pos = Number(d.t); if (play.on) { play.last = now(); render(); } else startPlay(); },
     corr: () => { S.corr = !S.corr; save(); render(); },
     pickMcq: (d) => { S.sel.mcq = Number(d.no); save(); render(); },
+    dashView: (d) => { if (S.dash === d.v) return; S.dash = d.v; save(); render(); },
   };
   function assign(id) { S.answers[id].stage = 'assigned'; log(id, `확신도 ${D.CONF_LABEL[ANS[id].conf]} → 채점위원 E 배정`, '확신도 판정', '채점 책임자 G'); }
   function curRevise() { const list = D.ITEMS.filter((x) => S.items[x.id].stage === 'revise').map((x) => x.id); return list.includes(S.sel.item) ? S.sel.item : list[0]; }
@@ -1730,6 +1823,7 @@
     caption: (el) => { S.caption = el.checked; save(); render(); },
     hideAi: (el) => { S.hideAi = el.checked; save(); render(); },
     lin: (el) => { S.sel.lin = el.value; save(); render(); },
+    exam: (el) => { S.sel.exam = el.value; save(); render(); },
   };
 
   document.addEventListener('click', (e) => {

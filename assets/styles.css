@@ -774,3 +774,26 @@ body:not(.show-ids) .navlink .nid { display: none; }
 @media (prefers-reduced-motion: reduce) { .help::after { transition: none; } }
 /* 도움말이 열린 카드·칸을 옆 칸보다 위로 */
 :is(.stat, th, td):has(.help:hover, .help:focus-visible) { position: relative; z-index: 3; }
+
+/* 관리자 대시보드(A-09) — 응시자 막대·합격률 선, 모의 값 */
+.dash-seg button { display: inline-flex; align-items: center; gap: 5px; }
+.dash-seg button svg { width: 13px; height: 13px; flex: none; }
+.dash-chart .grid { stroke: var(--tint-2); stroke-dasharray: 3 3; }
+.dash-chart .vbar { fill: var(--main); transform-box: fill-box; transform-origin: 50% 100%; animation: vbarIn 900ms cubic-bezier(0.33, 1, 0.68, 1) both; transition: fill 200ms var(--ease-out); }
+.dash-chart .hit { fill: transparent; }
+.dash-chart .vlab { fill: var(--ink-2); font-weight: 600; }
+.dash-chart .grp { fill: var(--ink-2); font-weight: 600; }
+.dash-chart .draw-dot { fill: var(--main); stroke: var(--surface); stroke-width: 2; transition: r 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .dash-chart .bar-g:hover .vbar { fill: var(--ink); }
+  .dash-chart .pt-g:hover .draw-dot { r: 5.5; }
+}
+@keyframes vbarIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.chart-tip { position: fixed; z-index: 70; left: 0; top: 0; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 11px; line-height: 1.5; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 6px)); transition: opacity 180ms var(--ease-out); }
+.chart-tip.show { opacity: 1; }
+.empty.denied .denied-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); color: var(--main); }
+.empty.denied .denied-ic svg { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { .dash-chart .vbar { animation: none; } }
+/* 좁은 화면: 대시보드 차트는 위아래로, 객관식 표는 칸 여백을 줄여 패널 안에 */
+@media (max-width: 1280px) { .dash-cols { grid-template-columns: minmax(0, 1fr); } .dash-chart { max-height: 220px; } }
+@media (max-width: 1200px) { .mcq-table th, .mcq-table td { padding-left: 6px; padding-right: 6px; } .mcq-table .chip { white-space: normal; text-align: left; } }
