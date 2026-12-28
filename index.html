@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOPIK AI 시범 검증 · 시연 화면</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="head" id="head"></header>
+  <nav class="side" id="side" aria-label="화면 목록" hidden></nav>
+  <main class="main" id="main"><div id="page"></div></main>
+
+  <button class="drawer-tab" id="drawerTab" aria-controls="drawer" aria-expanded="false" title="스페이스바로도 열고 닫아요">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>기획
+  </button>
+  <aside class="drawer" id="drawer" aria-label="이 화면의 기획 내용" aria-hidden="true">
+    <div class="drawer-head">
+      <div><div class="dk" id="drawerKey">기획</div><h2 id="drawerTitle"></h2></div>
+      <button class="btn btn-line btn-sm" id="drawerClose" aria-label="기획 닫기">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>닫기
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/specs.js"></script>
+  <script src="assets/tour.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
