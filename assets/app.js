@@ -16,6 +16,7 @@
     x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     edit: '<svg viewBox="0 0 16 16"><path d="M3 13l1-3 7-7 2 2-7 7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     lock: '<svg viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    copy: '<svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5v-.5a1 1 0 00-1-1h-6a1 1 0 00-1 1v6a1 1 0 001 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     reset: '<svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 105-5H5M5 1v2.5H7.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     swap: '<svg viewBox="0 0 16 16"><path d="M3 5h9l-2.5-2.5M13 11H4l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     bars: '<svg viewBox="0 0 16 16"><path d="M3 13V8M6.5 13V4M10 13V7M13.5 13V5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -40,6 +41,48 @@
     return w + p;
   }
 
+  /* ───────── 색 팔레트(정의) ─────────
+     기준 색 여섯 가지만 바꿀 수 있다. 진한 주색·옅은 바탕·선 같은 파생 색은 스타일의 color-mix 가 만든다.
+     바꾼 값은 상태(S.theme)에 담아 저장소에 남기고, 바탕(html) 요소의 변수로 덮어 쓴다 */
+  const PAL_BASE = {
+    main: { name: '주색', use: '버튼 · 선택 · 강조', def: '#0054A3', presets: ['#0054A3', '#0B6E8A', '#1B7F5C', '#5B3FB0', '#A02A64', '#B4540A'] },
+    sub: { name: '보조색', use: '진행 · 보조 버튼 · 줄', def: '#5A9FD9', presets: ['#5A9FD9', '#4FB3AE', '#6FBF8A', '#9B86E0', '#E082B0', '#E0A15A'] },
+    ink: { name: '글자색', use: '제목 · 본문', def: '#13294B', presets: ['#13294B', '#102A2E', '#1E2B1F', '#241C47', '#3A1730', '#33210F'] },
+    alert: { name: '위반 표시', use: '규칙 위반·반려에만', def: '#C2303F', presets: ['#C2303F', '#D6452B', '#B3261E', '#A61E4D', '#8C2F39', '#B4540A'] },
+    'off-bg': { name: '비활성', use: '못 누를 때만 회색', def: '#EEF1F5', presets: ['#EEF1F5', '#EDF1F1', '#F0F1EC', '#F0EEF4', '#F3EFF1', '#F2F0EC'] },
+    bg: { name: '바탕', use: '화면 바닥', def: '#F4F8FC', presets: ['#F4F8FC', '#F3F8F7', '#F5F9F4', '#F6F4FB', '#FBF4F8', '#FBF6F1'] },
+  };
+  const PAL_AUTO = [
+    { v: 'main-deep', name: '진한 주색', use: '눌렀을 때 버튼', from: '주색' },
+    { v: 'tint', name: '옅은 바탕', use: '고른 줄 · 보조 버튼', from: '주색' },
+    { v: 'tint-2', name: '더 옅은 바탕', use: '보조 버튼 테두리 · 점선', from: '주색' },
+    { v: 'line', name: '선', use: '표 · 패널 테두리', from: '주색' },
+    { v: 'ink-2', name: '글자 2단계', use: '보조 글자', from: '글자색' },
+    { v: 'ink-3', name: '글자 3단계', use: '설명 · 안내', from: '글자색' },
+    { v: 'alert-tint', name: '위반 옅은 바탕', use: '위반 표시 바탕', from: '위반색' },
+  ];
+  const normHex = (h) => { if (typeof h !== 'string') return null; const m = h.trim().replace(/^#/, ''); if (/^[0-9a-f]{3}$/i.test(m)) return '#' + m.split('').map((c) => c + c).join('').toUpperCase(); return /^[0-9a-f]{6}$/i.test(m) ? '#' + m.toUpperCase() : null; };
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const rgbHex = (r, g, b) => '#' + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('').toUpperCase();
+  function hexHsv(h) {
+    const [r, g, b] = hexRgb(h).map((x) => x / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let hh = 0; if (d) hh = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: hh * 60, s: mx ? d / mx : 0, v: mx };
+  }
+  function hsvHex(h, s, v) { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return rgbHex(f(5) * 255, f(3) * 255, f(1) * 255); }
+  function contrast(a, b) {
+    const L = (h) => { const [r, g, bl] = hexRgb(h).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+    const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  const PAL_PROBE = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  /* 지금 화면에 적용된 변수 값을 #RRGGBB 로 읽는다(color-mix 로 만든 파생 색 포함) */
+  function readVar(name) {
+    const e = document.createElement('i'); e.style.cssText = `position:absolute;visibility:hidden;background:var(--${name})`;
+    document.body.appendChild(e); const c = getComputedStyle(e).backgroundColor; e.remove();
+    PAL_PROBE.clearRect(0, 0, 1, 1); PAL_PROBE.fillStyle = '#000'; PAL_PROBE.fillStyle = c; PAL_PROBE.fillRect(0, 0, 1, 1);
+    const d = PAL_PROBE.getImageData(0, 0, 1, 1).data; return rgbHex(d[0], d[1], d[2]);
+  }
+
   /* ───────── 상태 ───────── */
   function now() { return Date.now(); }
   function fresh() {
@@ -48,7 +91,7 @@
       items: {}, answers: {}, log: [], expired: false,
       sel: { item: 'Q3', w: 'W02', s: 'S02', mcq: 5, lin: 'Q3', wtab: 'wait', ftab: 'json', exam: D.EXAMS[D.EXAMS.length - 1].key }, dash: 'round',
       hideAi: C.hideAiScoreByDefault, view: C.writingDefaultView, corr: !C.speakingCorrectionCollapsed,
-      tags: C.showProductTags, caption: C.showSceneCaption, showIds: false, tour: { on: false, step: 0 }, meta: {}, sampled: {},
+      tags: C.showProductTags, caption: C.showSceneCaption, showIds: false, tour: { on: false, step: 0 }, meta: {}, sampled: {}, theme: {},
     };
     D.WRITING.concat(D.SPEAKING).forEach((a) => { s.answers[a.id] = { stage: 'ai', e1: null, e3: null, fin: null }; });
     const t0 = now() - 60 * 60 * 1000;
@@ -91,12 +134,14 @@
     if (out.auth && typeof out.auth.id !== 'string') out.auth = null;
     if (out.cond && !out.cond.area) out.cond = null;
     out.showIds = out.showIds === true;
+    out.theme = {}; Object.keys(PAL_BASE).forEach((k) => { const h = v.theme && normHex(v.theme[k]); if (h && h !== PAL_BASE[k].def) out.theme[k] = h; });
     const tn = (window.TOUR || []).length;
     out.tour = { on: !!(out.tour && out.tour.on), step: Math.max(0, Math.min(tn - 1, Number(out.tour && out.tour.step) || 0)) };
     return out;
   }
   function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.items) return sanitize(v); } catch (e) { /* 새로 시작 */ } return fresh(); }
   let S = load();
+  applyTheme(true);
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장소 막힘 */ } }
   function log(ref, act, fn, who) { pushLog(S, ref, who || D.ROLES[S.role].who, act, fn); }
 
@@ -225,7 +270,9 @@
     el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
   }
   function syncAttrs(o, n) {
-    for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && !(o.tagName === 'DETAILS' && a.name === 'open') && a.name !== 'class') o.removeAttribute(a.name);
+    // 구이 표시(막대·물방울)의 인라인 스타일은 위치·크기·투명도를 들고 있다 — 다시 그릴 때 지우면 0 자리·투명으로 돌아가 깜빡이고 출발점을 잃는다
+    const goo = o.classList && (o.classList.contains('seg-bar') || o.classList.contains('seg-drop'));
+    for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && !(o.tagName === 'DETAILS' && a.name === 'open') && a.name !== 'class' && !(goo && a.name === 'style')) o.removeAttribute(a.name);
     for (const a of [...n.attributes]) {
       if (a.name === 'class') {
         const before = bareClass(o.getAttribute('class')); const after = bareClass(a.value);
@@ -344,7 +391,7 @@
       </nav>
       <span class="head-gap"></span>
       <button type="button" class="btn btn-line btn-sm tour-open" data-act="tourStart" aria-label="사용법 안내 처음부터 보기"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 6.3a1.7 1.7 0 113 1c-.6.4-1.4.8-1.4 1.7M8 11.2v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>사용법 안내</button>
-      <a class="btn ${r === 'DS' ? 'btn-main' : 'btn-line'} btn-sm" href="#/DS">디자인시스템</a>
+      <a class="btn ${r === 'DS' ? 'btn-main' : 'btn-line'} btn-sm ds-open" href="#/DS" aria-label="디자인시스템 열기, 색 팔레트로 색 바꿔 보기"${r === 'DS' ? ' aria-current="page"' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 100 12c.9 0 1.4-.6 1.2-1.3-.3-.8.2-1.7 1.1-1.7H12a2 2 0 002-2C14 4.7 11.3 2 8 2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="5" cy="7.4" r=".9" fill="currentColor"/><circle cx="7.6" cy="5" r=".9" fill="currentColor"/><circle cx="10.6" cy="6" r=".9" fill="currentColor"/></svg>디자인시스템</a>
       <span class="badge-sec" title="실제 업무에서는 역할별 권한과 2차 인증으로 들어옵니다">보안등급 내부 · 2차 인증 대상</span>
       <span class="who small muted">${esc(S.auth.id)}님</span><button type="button" class="btn btn-line btn-sm" data-act="logout">로그아웃</button>
       <label class="switch id-switch" title="화면마다 붙은 기획 ID(W-03 같은 것)를 보여 줘요"><input type="checkbox" data-change="showIds"${S.showIds ? ' checked' : ''}><span class="track"></span>화면 ID</label>
@@ -356,7 +403,7 @@
       `<a class="navlink ${p.id === r ? 'on' : ''} ${p.roles.includes(S.role) ? 'mine' : ''}" href="#/${p.id}" title="${p.roles.includes(S.role) ? '지금 역할의 화면' : p.roles.join('·') + ' 화면'}"><span class="nid">${p.id}</span>${p.title}<span class="dot"></span></a>`).join('');
     return `
       <div class="side-title">${D.ENTRIES[entry].name}</div>
-      ${links}
+      <div class="side-links" data-sig="${entry}:${D.PAGES.filter((p) => p.entry === entry && (!p.adminOnly || p.roles.includes(S.role))).map((p) => p.id).join(',')}">${SEG_LAYER}${links}</div>
       <div class="side-foot">
         <p class="side-note">점이 붙은 화면이 지금 역할(${esc(S.role)})의 화면이에요.</p>
         <label class="switch"><input type="checkbox" data-change="tags"${S.tags ? ' checked' : ''}><span class="track"></span>제품 꼬리표</label>
@@ -843,7 +890,7 @@
               <svg class="chart" viewBox="0 0 320 110" width="100%" role="img" aria-label="구간별 말 속도" data-key="feat-${a.id}">
                 <line class="axis" x1="24" y1="90" x2="310" y2="90"/><line class="axis" x1="24" y1="10" x2="24" y2="90"/>
                 <text x="0" y="93">0</text><text x="0" y="27">3</text>
-                <polyline class="curve draw" pathLength="1" points="${pts}"/>${a.feat.map((v, i) => `<circle class="draw-dot" style="animation-delay:${280 + i * 140}ms" cx="${30 + i * 52}" cy="${90 - v * 22}" r="3" fill="#0054A3"/>`).join('')}
+                <polyline class="curve draw" pathLength="1" points="${pts}"/>${a.feat.map((v, i) => `<circle class="draw-dot" style="animation-delay:${280 + i * 140}ms" cx="${30 + i * 52}" cy="${90 - v * 22}" r="3" style="fill:var(--main)"/>`).join('')}
                 ${a.feat.map((_, i) => `<text x="${24 + i * 52}" y="106">${i + 1}구간</text>`).join('')}</svg>
             </div>
           </div>
@@ -959,7 +1006,7 @@
       <div class="cols cols-2">
         <div class="panel panel-pad"><div class="sec-title">AI · 전문가 교차표 <span class="aside">쓰기 합계 구간 ${mock()}</span></div>
           <table class="heat" style="border-collapse:separate;margin:0 auto"><thead><tr><th>AI ＼ 전문가</th>${lab.map((l) => `<th>${l}</th>`).join('')}</tr></thead>
-          <tbody>${D.CROSS.map((r, i) => `<tr><th>${lab[i]}</th>${r.map((v, j) => `<td style="background:rgba(0,84,163,${(0.06 + (v / max) * 0.8).toFixed(2)});color:${v / max > 0.45 ? '#fff' : 'var(--ink)'}" title="AI ${lab[i]} · 전문가 ${lab[j]}: ${v}건">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+          <tbody>${D.CROSS.map((r, i) => `<tr><th>${lab[i]}</th>${r.map((v, j) => `<td style="background:color-mix(in srgb, var(--main) ${Math.round((0.06 + (v / max) * 0.8) * 100)}%, transparent);color:${v / max > 0.45 ? '#fff' : 'var(--ink)'}" title="AI ${lab[i]} · 전문가 ${lab[j]}: ${v}건">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
           <p class="hint" style="margin-top:10px;text-align:center">대각선은 두 점수가 같은 칸이에요. 오른쪽 위는 AI가 짜게, 왼쪽 아래는 후하게 준 경우예요</p></div>
         <div class="panel panel-pad"><div class="sec-title">운영 시나리오 비교 ${mock()} <span class="aside">본격 운영 전에 운영 방식을 정하는 검토용</span></div>
           <table class="table"><thead><tr><th>시나리오</th><th class="num">일치도</th><th class="num">재채점 비율</th><th class="num">소요시간</th></tr></thead>
@@ -982,8 +1029,8 @@
       <line class="axis" x1="40" y1="150" x2="310" y2="150"/><line class="axis" x1="40" y1="20" x2="40" y2="150"/>
       <text x="14" y="153">0</text><text x="14" y="88">0.5</text><text x="14" y="24">1</text>
       ${[-3, -2, -1, 0, 1, 2, 3].map((t) => `<text x="${36 + (t + 3) * 45}" y="166">${t}</text>`).join('')}
-      <line x1="${40 + (it.b + 3) * 45}" y1="20" x2="${40 + (it.b + 3) * 45}" y2="150" stroke="#5A9FD9" stroke-dasharray="3 3"/>
-      <polyline class="curve draw" pathLength="1" points="${pts.join(' ')}"/><circle class="draw-end" cx="310" cy="${endY.toFixed(1)}" r="3.5" fill="#0054A3"/></svg>`;
+      <line x1="${40 + (it.b + 3) * 45}" y1="20" x2="${40 + (it.b + 3) * 45}" y2="150" style="stroke:var(--sub)" stroke-dasharray="3 3"/>
+      <polyline class="curve draw" pathLength="1" points="${pts.join(' ')}"/><circle class="draw-end" cx="310" cy="${endY.toFixed(1)}" r="3.5" style="fill:var(--main)"/></svg>`;
   }
   V['A-05'] = (p) => {
     const ex = D.EXAMS.find((e) => e.key === S.sel.exam) || D.EXAMS[D.EXAMS.length - 1];
@@ -1018,11 +1065,11 @@
     const last = D.CONVERT[D.CONVERT.length - 1];
     return `<svg class="chart" viewBox="0 0 620 170" width="100%" role="img" aria-label="기존·생성 척도 변환 곡선">
       <line class="axis" x1="40" y1="150" x2="610" y2="150"/><line class="axis" x1="40" y1="14" x2="40" y2="150"/>
-      ${[80, 140].map((g) => `<line x1="40" x2="610" y1="${Y(g)}" y2="${Y(g)}" stroke="#DCEAF8" stroke-dasharray="4 4"/><text x="4" y="${Y(g) + 3}">${g}</text>`).join('')}
+      ${[80, 140].map((g) => `<line x1="40" x2="610" y1="${Y(g)}" y2="${Y(g)}" style="stroke:var(--tint-2)" stroke-dasharray="4 4"/><text x="4" y="${Y(g) + 3}">${g}</text>`).join('')}
       ${D.CONVERT.map((r) => `<text x="${X(r.raw) - 8}" y="166">${r.raw}</text>`).join('')}
       <polyline class="curve draw" pathLength="1" points="${line('old')}"/>
       <polyline class="curve draw sub" pathLength="1" points="${line('gen')}" style="animation-delay:340ms"/>
-      <circle class="draw-end" cx="${X(last.raw)}" cy="${Y(last.gen)}" r="3.5" fill="#5A9FD9"/></svg>`;
+      <circle class="draw-end" cx="${X(last.raw)}" cy="${Y(last.gen)}" r="3.5" style="fill:var(--sub)"/></svg>`;
   }
 
   /* A-06 척도 변환표 */
@@ -1158,12 +1205,17 @@
   const dsRow = (title, desc, body) => `<section class="ds-row"><div class="ds-head"><h2>${title}</h2><p>${desc}</p></div><div class="ds-body">${body}</div></section>`;
   V.DS = () => {
     const ds = S.ds || (S.ds = { seg: 'a', sw: true, num: 3, sel: '하' });
-    const sw = (c, n, l) => `<div class="ds-sw"><span class="ds-chip" style="background:${c}"></span><b>${n}</b><span class="small muted">${l}</span><span class="small muted">${c}</span></div>`;
+    const palCell = (k) => { const b = PAL_BASE[k]; return `<div class="ds-cell"><button type="button" class="ds-sw ds-sw-btn" data-act="dsColor" data-k="${k}" aria-haspopup="dialog" aria-expanded="${pal.trig && pal.k === k ? 'true' : 'false'}" aria-label="${b.name} 바꾸기"><span class="ds-chip" style="background:var(--${k})"></span><b>${b.name}</b><span class="small muted">${b.use}</span><span class="small muted" data-hex="${k}">${palCur(k)}</span></button><span class="ds-warn" data-warn="${k}" role="status"></span></div>`; };
+    const palAuto = (a) => `<div class="ds-cell"><div class="ds-sw"><span class="ds-chip" style="background:var(--${a.v})"></span><b>${a.name}</b><span class="small muted">${a.use}</span><span class="small muted"><span data-hex="${a.v}">${readVar(a.v)}</span><span class="ds-auto">${a.from}에서 자동</span></span></div></div>`;
     return `<div class="page-head"><div><div class="eyebrow">시연 화면 공통${mock('화면 예시')}</div><h1>디자인시스템</h1>
       <p class="desc">시연 화면에서 쓰는 색·글자·부품을 모아 둔 곳이에요. 눌러 보면 실제로 움직여요.</p></div></div>
       <div class="panel ds">
-      ${dsRow('색', '세 색만 써요. 주색은 버튼·선택에, 보조색은 진행·보조에, 글자색은 제목과 본문에', `<div class="ds-grid">${sw('#0054A3', '주색', '버튼 · 선택 · 강조')}${sw('#5A9FD9', '보조색', '진행 · 보조 버튼 · 줄')}${sw('#13294B', '글자색', '제목 · 본문')}</div>
-        <div class="ds-grid" style="margin-top:12px">${sw('#C2303F', '위반 표시', '규칙 위반·반려에만')}${sw('#EEF1F5', '비활성', '못 누를 때만 회색')}${sw('#F4F8FC', '바탕', '주색을 아주 옅게')}</div>`)}
+      ${dsRow('색', '주색·보조색·글자색 세 가지가 기준이에요. 칸을 누르면 팔레트가 열리고, 고른 색이 화면 전체에 바로 반영돼요', `<div class="ds-line"><button class="btn btn-line" data-act="palReset">${ICON.reset}원래대로</button><button class="btn btn-sub" data-act="palCopy">${ICON.copy}색 값 복사</button></div>
+        <div class="ds-grid" style="margin-top:14px">${palCell('main')}${palCell('sub')}${palCell('ink')}</div>
+        <div class="ds-grid" style="margin-top:12px">${palCell('alert')}${palCell('off-bg')}${palCell('bg')}</div>
+        <div class="ds-sub-title">자동으로 만들어지는 색</div>
+        <div class="ds-grid">${PAL_AUTO.map(palAuto).join('')}</div>
+        <p class="hint" style="margin-top:12px">위반 표시는 주색을 따라 바뀌지 않아요. 글자 대비가 너무 낮아지면 칸 옆에 알려 드려요</p>`)}
       ${dsRow('글자', '프리텐다드 하나로 써요. 크기는 네 단계', `<div class="ds-type">
         <div><span class="small muted">페이지 제목</span><p style="font-size:20px;font-weight:700">출제부터 채점까지</p></div>
         <div><span class="small muted">구획 제목</span><p style="font-size:13px;font-weight:600">AI 사전검토</p></div>
@@ -1192,6 +1244,129 @@
       </div>`;
   };
 
+
+  /* ───────── 색 팔레트(동작) ───────── */
+  const pal = { el: null, trig: null, k: null, hsv: null, drag: false };
+  const palCur = (k) => (S.theme && S.theme[k]) || PAL_BASE[k].def;
+  const palReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 기준 색을 바탕 요소에 덮어 쓴다. instant 이거나 움직임 줄이기 설정이면 이 순간만 모든 요소의 전환을 꺼서 색이 한 번에 바뀐다.
+     (처음 불러올 때도 instant — 기본 색에서 저장된 색으로 번지는 전환이 걸려 첫 렌더가 옛 색을 읽는 일을 막는다) */
+  function applyTheme(instant) {
+    const root = document.documentElement; const st = root.style;
+    const now = instant || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (now) root.classList.add('pal-instant');
+    Object.keys(PAL_BASE).forEach((k) => { const v = S.theme && S.theme[k]; if (v) st.setProperty('--' + k, v); else st.removeProperty('--' + k); });
+    if (now) { void getComputedStyle(root).backgroundColor; void document.body.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('pal-instant'))); }
+  }
+  /* 대비 경고 — 막지는 않고 칸 옆에 작게 알린다 */
+  const PAL_CHECK = {
+    main: { txt: '흰 글자', min: 4.5, ratio: () => contrast(palCur('main'), '#FFFFFF') },
+    sub: { txt: '흰 글자', min: 2.5, ratio: () => contrast(palCur('sub'), '#FFFFFF') },
+    alert: { txt: '흰 글자', min: 4.5, ratio: () => contrast(palCur('alert'), '#FFFFFF') },
+    ink: { txt: '글자와 바탕', min: 4.5, ratio: () => contrast(palCur('ink'), palCur('bg')) },
+    bg: { txt: '글자와 바탕', min: 4.5, ratio: () => contrast(palCur('ink'), palCur('bg')) },
+  };
+  function palWarn() {
+    document.querySelectorAll('[data-warn]').forEach((el) => {
+      const c = PAL_CHECK[el.dataset.warn]; const r = c ? c.ratio() : 99; const low = r < c?.min;
+      if (low) el.textContent = `${c.txt} 대비 낮음 ${r.toFixed(1)} : 1`;
+      el.classList.toggle('show', !!low);
+    });
+  }
+  function palText() { document.querySelectorAll('[data-hex]').forEach((el) => { const k = el.dataset.hex; const t = PAL_BASE[k] ? palCur(k) : readVar(k); if (el.textContent !== t) el.textContent = t; }); }
+  let palTimer = 0;
+  /* 바뀐 값을 화면에 맞춘다. 파생 색 글자는 색이 다 바뀐 뒤에 읽는다(끌 때나 움직임 줄이기면 바로) */
+  function palSync(now) {
+    palWarn(); clearTimeout(palTimer);
+    document.querySelectorAll('[data-hex]').forEach((el) => { if (PAL_BASE[el.dataset.hex] && el.textContent !== palCur(el.dataset.hex)) el.textContent = palCur(el.dataset.hex); });
+    if (now || palReduced()) palText();
+    if (!palReduced()) palTimer = setTimeout(palText, 380); // 전환이 끝난 뒤 한 번 더 읽어 파생 색 글자를 맞춘다
+  }
+  function palSet(k, hex, drag) {
+    const root = document.documentElement;
+    root.classList.toggle('pal-drag', !!drag);
+    if (hex === PAL_BASE[k].def) delete S.theme[k]; else S.theme[k] = hex;
+    applyTheme(); save(); palSync(!!drag);
+  }
+  function palClose(focus) {
+    const { el, trig } = pal; if (!el) return;
+    document.documentElement.classList.remove('pal-drag');
+    el.removeAttribute('data-shown'); trig && trig.setAttribute('aria-expanded', 'false'); trig && trig.removeAttribute('data-open');
+    setTimeout(() => el.remove(), 300);
+    if (focus && trig) trig.focus();
+    pal.el = null; pal.trig = null; pal.k = null;
+  }
+  function palPaint() {
+    const { el, k, hsv } = pal; if (!el) return;
+    const cur = palCur(k);
+    el.querySelector('.pal-sv').style.setProperty('--hue', hsvHex(hsv.h, 1, 1));
+    const sv = el.querySelector('.pal-sv .pal-thumb'); sv.style.left = hsv.s * 100 + '%'; sv.style.top = (1 - hsv.v) * 100 + '%';
+    el.querySelector('.pal-hue .pal-thumb').style.left = hsv.h / 360 * 100 + '%';
+    el.querySelector('.pal-sv').setAttribute('aria-valuetext', `채도 ${Math.round(hsv.s * 100)}%, 밝기 ${Math.round(hsv.v * 100)}%`);
+    el.querySelector('.pal-hue').setAttribute('aria-valuenow', Math.round(hsv.h));
+    el.querySelector('.pal-now').style.background = cur;
+    const inp = el.querySelector('.pal-hex'); if (document.activeElement !== inp) inp.value = cur;
+    el.querySelectorAll('.pal-dot').forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.c === cur)));
+  }
+  function palFromHex(hex, drag) {
+    const h = hexHsv(hex); if (h.s === 0 || h.v === 0) h.h = pal.hsv.h; pal.hsv = h;
+    palSet(pal.k, hex, drag); palPaint();
+  }
+  function palFromHsv(drag) { const { h, s, v } = pal.hsv; palSet(pal.k, hsvHex(h, s, v), drag); palPaint(); }
+  function palOpen(trig) {
+    if (pal.trig === trig) { palClose(); return; }
+    palClose(); selClose();
+    const k = trig.dataset.k; const b = PAL_BASE[k];
+    const el = document.createElement('div'); el.className = 'pal-float'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${b.name} 고르기`);
+    el.innerHTML = `<div class="pal-sv" tabindex="0" role="slider" aria-label="채도와 밝기" aria-valuemin="0" aria-valuemax="100"><span class="pal-thumb"></span></div>
+      <div class="pal-hue" tabindex="0" role="slider" aria-label="색상" aria-valuemin="0" aria-valuemax="360"><span class="pal-thumb"></span></div>
+      <div class="pal-row"><span class="pal-now" aria-hidden="true"></span><input class="input pal-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${b.name} 색 값"></div>
+      <div class="pal-presets" role="group" aria-label="추천 색">${b.presets.map((c) => `<button type="button" class="pal-dot" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`;
+    const r = trig.getBoundingClientRect(); const W = 236;
+    const below = innerHeight - r.bottom; const top = below < 300 && r.top > below;
+    Object.assign(el.style, { position: 'fixed', zIndex: 70, width: W + 'px', left: Math.max(8, Math.min(r.left, innerWidth - W - 8)) + 'px', transformOrigin: top ? 'bottom left' : 'top left' });
+    if (top) { el.style.bottom = innerHeight - r.top + 6 + 'px'; el.dataset.side = 'top'; } else el.style.top = r.bottom + 6 + 'px';
+    document.body.appendChild(el);
+    Object.assign(pal, { el, trig, k, hsv: hexHsv(palCur(k)) });
+    trig.setAttribute('aria-expanded', 'true'); trig.setAttribute('data-open', '');
+    palPaint();
+    // 끌기: 눌러 잡은 동안은 색 전환을 끄고 손을 따라가게 한다
+    const grab = (box, move) => box.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return; e.preventDefault(); box.focus({ preventScroll: true }); box.setPointerCapture(e.pointerId);
+      const run = (ev) => { const rc = box.getBoundingClientRect(); move(Math.min(1, Math.max(0, (ev.clientX - rc.left) / rc.width)), Math.min(1, Math.max(0, (ev.clientY - rc.top) / rc.height))); palFromHsv(true); };
+      run(e);
+      const up = () => { box.removeEventListener('pointermove', run); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); document.documentElement.classList.remove('pal-drag'); palSync(); };
+      box.addEventListener('pointermove', run); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    });
+    grab(el.querySelector('.pal-sv'), (x, y) => { pal.hsv.s = x; pal.hsv.v = 1 - y; });
+    grab(el.querySelector('.pal-hue'), (x) => { pal.hsv.h = x * 360; });
+    const step = (e, fn) => { if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); const d = e.shiftKey ? 5 : 1; fn(e.key === 'ArrowRight' ? d : e.key === 'ArrowLeft' ? -d : 0, e.key === 'ArrowUp' ? d : e.key === 'ArrowDown' ? -d : 0); palFromHsv(false); };
+    el.querySelector('.pal-sv').addEventListener('keydown', (e) => step(e, (dx, dy) => { pal.hsv.s = Math.min(1, Math.max(0, pal.hsv.s + dx * 0.02)); pal.hsv.v = Math.min(1, Math.max(0, pal.hsv.v + dy * 0.02)); }));
+    el.querySelector('.pal-hue').addEventListener('keydown', (e) => step(e, (dx, dy) => { pal.hsv.h = Math.min(360, Math.max(0, pal.hsv.h + (dx + dy) * 3)); }));
+    const inp = el.querySelector('.pal-hex');
+    inp.addEventListener('input', () => { const m = inp.value.trim().replace(/^#/, ''); if (/^[0-9a-f]{6}$/i.test(m)) palFromHex(normHex(m), false); });
+    inp.addEventListener('change', () => { const h = normHex(inp.value); if (h) palFromHex(h, false); inp.value = palCur(pal.k); });
+    el.addEventListener('click', (e) => { const d = e.target.closest('.pal-dot'); if (d) palFromHex(d.dataset.c, false); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); palClose(true); } else if (e.key === 'Tab') { const f = [...el.querySelectorAll('[tabindex="0"], input, button')]; const i = f.indexOf(document.activeElement); const n = e.shiftKey ? i - 1 : i + 1; if (n < 0 || n >= f.length) { e.preventDefault(); palClose(true); } } });
+    requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute('data-shown', '')));
+    setTimeout(() => { if (pal.el === el) el.querySelector('.pal-sv').focus({ preventScroll: true }); }, 60);
+  }
+  document.addEventListener('pointerdown', (e) => { if (pal.el && !pal.el.contains(e.target) && !pal.trig.contains(e.target)) palClose(); }, true);
+  addEventListener('resize', () => palClose()); document.addEventListener('scroll', (e) => { if (pal.el && !pal.el.contains(e.target)) palClose(); }, true);
+  async function palCopy() {
+    const rows = Object.keys(PAL_BASE).map((k) => `--${k}: ${palCur(k)}; /* ${PAL_BASE[k].name} */`).concat(PAL_AUTO.map((a) => `--${a.v}: ${readVar(a.v)}; /* ${a.name} · ${a.from}에서 자동 */`));
+    const text = rows.join('\n');
+    try { await navigator.clipboard.writeText(text); } catch (e) {
+      const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { /* 막힘 */ } t.remove();
+      if (!ok) { toast('복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요', 'alert'); return; }
+    }
+    toast('색 값을 복사했어요');
+  }
+  function palReset() {
+    if (!Object.keys(S.theme).length) { toast('이미 기본 색이에요'); return; }
+    S.theme = {}; applyTheme(); save(); palClose(); palSync(); toast('기본 색으로 되돌렸어요');
+  }
 
   /* 본문 관성 스크롤 — 아틀라스 432 '관성 스크롤'(마에스트로 gesture.tsx MomentumScroll)을 순수 JS 로 옮김.
      위치 y·속도 v 하나를 두 방식이 같이 쓴다: 끌다 놓으면 v 가 감속하며 남고(관성), 휠·키는 목표 target 으로
@@ -1258,8 +1433,8 @@
     document.addEventListener('keydown', (e) => {
       if (reduced() || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       const t = e.target;
-      if (t.closest && t.closest('input, textarea, [contenteditable="true"], .sel, .sel-float, .drawer, .modal-back')) return;
-      if (document.querySelector('.modal-back') || document.querySelector('.sel-float')) return;
+      if (t.closest && t.closest('input, textarea, [contenteditable="true"], .sel, .sel-float, .pal-float, .drawer, .modal-back')) return;
+      if (document.querySelector('.modal-back') || document.querySelector('.sel-float') || document.querySelector('.pal-float')) return;
       const page = main.clientHeight * 0.85;
       const keys = { ArrowDown: () => by(LINE), ArrowUp: () => by(-LINE), PageDown: () => by(page), PageUp: () => by(-page), Home: () => by(0, true), End: () => by(max(), true) };
       if (!keys[e.key]) return;
@@ -1534,7 +1709,7 @@
     }, true));
     document.addEventListener('keydown', (e) => {
       if (!on() || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target.closest && e.target.closest('input, textarea, .sel, .sel-float')) return;
+      if (e.target.closest && e.target.closest('input, textarea, .sel, .sel-float, .pal-float')) return;
       if (document.querySelector('.modal-back')) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stop(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); if (mode !== 'skipping') next(); }
@@ -1573,6 +1748,7 @@
     rollNums();
     countAll(routeChanged);
     tour.sync(routeChanged);
+    if (r === 'DS') palSync(true);
   }
 
   /* 화면 전환: 블러 디졸브 — 옛 화면은 흐려지며 사라지고, 새 화면은 흐림에서 또렷해진다 */
@@ -1603,38 +1779,51 @@
     d.innerHTML = '<svg aria-hidden="true" width="0" height="0" style="position:absolute"><filter id="seg-goo-f" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>';
     document.body.appendChild(d.firstChild);
   }
-  function placeSegs() {
+  /* 구이 이동 한 번 — 가로 세그먼트와 왼쪽 메뉴(세로)가 같이 쓴다. 표시가 이전 자리에서 새 자리로 늘어났다 붙는다.
+     keep 이 false 면(목록이 바뀌었거나 숨겨졌다 돌아온 뒤) 옛 자리가 의미 없으니 날아오지 않고 바로 놓는다 */
+  function gooPlace(host, vertical, keep = true) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelectorAll('.seg').forEach((seg) => {
-      const on = seg.querySelector('button.on, a.on'); const bar = seg.querySelector('.seg-bar'); const layer = seg.querySelector('.seg-goo'); const dot = seg.querySelector('.seg-drop');
-      if (!bar) return;
-      if (!on) { bar.style.opacity = '0'; return; }
-      const b = { x: on.offsetLeft, w: on.offsetWidth };
-      const a = segPrev.get(seg);
-      bar.style.transform = `translateX(${b.x}px)`; bar.style.width = b.w + 'px'; bar.style.opacity = '1';
-      segPrev.set(seg, b);
-      if (!a || (a.x === b.x && a.w === b.w) || reduced) return;
-      ensureGoo();
-      const right = b.x > a.x;
-      const span = right ? { x: a.x, w: b.x + b.w - a.x } : { x: b.x, w: a.x + a.w - b.x };
-      const at = (p, sy = 1) => ({ transform: `translateX(${p.x}px) scaleY(${sy})`, width: `${p.w}px` });
-      layer.classList.add('gooing');
-      const run = bar.animate([
-        { ...at(a), offset: 0 },
-        { ...at(span, 0.8), offset: 0.42, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
-        { ...at(b, 1.1), offset: 0.7, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
-        { ...at(b, 0.95), offset: 0.86 },
-        { ...at(b), offset: 1 },
-      ], { duration: 620, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
-      const c0 = a.x + a.w / 2, c1 = b.x + b.w / 2;
-      dot.animate([
-        { transform: `translateX(${c0}px) scale(1)`, opacity: 1 },
-        { transform: `translateX(${c0 + (c1 - c0) * 0.15}px) scale(0.9)`, opacity: 1, offset: 0.3 },
-        { transform: `translateX(${c1}px) scale(0.5)`, opacity: 1, offset: 0.92 },
-        { transform: `translateX(${c1}px) scale(0.4)`, opacity: 0 },
-      ], { duration: 560, delay: 60, easing: 'cubic-bezier(0.55, 0, 0.25, 1)', fill: 'backwards' });
-      const n = (layer._run = (layer._run || 0) + 1);
-      run.onfinish = () => { if (layer._run === n) layer.classList.remove('gooing'); };
+    const on = host.querySelector(vertical ? 'a.on' : 'button.on, a.on'); const bar = host.querySelector('.seg-bar'); const layer = host.querySelector('.seg-goo'); const dot = host.querySelector('.seg-drop');
+    if (!bar) return;
+    if (!on || !on.offsetHeight) { bar.style.opacity = '0'; segPrev.delete(host); return; }
+    const hr = host.getBoundingClientRect(), or = on.getBoundingClientRect(); // 세로는 소수 높이라 좌표로 재서 어긋남을 막는다
+    const b = vertical ? { x: or.top - hr.top, w: or.height } : { x: on.offsetLeft, w: on.offsetWidth };
+    let a = keep ? segPrev.get(host) : null;
+    const live = bar.getAnimations().filter((x) => !(x instanceof CSSTransition)); // 투명도 전환은 이동이 아니다 // 이동 중에 또 누르면 지금 보이는 자리에서 이어 간다(옛 도착점으로 튀지 않게)
+    if (a && live.length) { const br = bar.getBoundingClientRect(); a = vertical ? { x: br.top - hr.top, w: br.height } : { x: br.left - hr.left, w: br.width }; }
+    live.forEach((x) => x.cancel());
+    const T = vertical ? 'translateY' : 'translateX'; const SZ = vertical ? 'height' : 'width';
+    bar.style.transform = `${T}(${b.x}px)`; bar.style[SZ] = b.w + 'px'; bar.style.opacity = '1';
+    segPrev.set(host, b);
+    if (!a || (a.x === b.x && a.w === b.w) || reduced) return;
+    ensureGoo();
+    const fwd = b.x > a.x;
+    const span = fwd ? { x: a.x, w: b.x + b.w - a.x } : { x: b.x, w: a.x + a.w - b.x };
+    const at = (p, sy = 1) => ({ transform: `${T}(${p.x}px) ${vertical ? 'scaleX' : 'scaleY'}(${sy})`, [SZ]: `${p.w}px` });
+    layer.classList.add('gooing');
+    const run = bar.animate([
+      { ...at(a), offset: 0 },
+      { ...at(span, 0.8), offset: 0.42, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
+      { ...at(b, 1.1), offset: 0.7, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
+      { ...at(b, 0.95), offset: 0.86 },
+      { ...at(b), offset: 1 },
+    ], { duration: 620, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+    const c0 = a.x + a.w / 2, c1 = b.x + b.w / 2;
+    dot.animate([
+      { transform: `${T}(${c0}px) scale(1)`, opacity: 1 },
+      { transform: `${T}(${c0 + (c1 - c0) * 0.15}px) scale(0.9)`, opacity: 1, offset: 0.3 },
+      { transform: `${T}(${c1}px) scale(0.5)`, opacity: 1, offset: 0.92 },
+      { transform: `${T}(${c1}px) scale(0.4)`, opacity: 0 },
+    ], { duration: 560, delay: 60, easing: 'cubic-bezier(0.55, 0, 0.25, 1)', fill: 'backwards' });
+    const n = (layer._run = (layer._run || 0) + 1);
+    run.onfinish = () => { if (layer._run === n) layer.classList.remove('gooing'); };
+  }
+  const sideSig = new WeakMap();
+  function placeSegs() {
+    document.querySelectorAll('.seg').forEach((seg) => gooPlace(seg, false));
+    document.querySelectorAll('.side-links').forEach((box) => {
+      const sig = box.dataset.sig; const keep = sideSig.get(box) === sig; sideSig.set(box, sig);
+      gooPlace(box, true, keep);
     });
   }
 
@@ -1726,11 +1915,14 @@
     dsToast: (d) => toast(d.k === 'alert' ? '점수 차이가 커서 제3 채점자에게 보냈어요' : '문항을 채택했어요', d.k),
     dsModal: () => modal({ title: '이 문항을 폐기할까요?', body: `<p>폐기 사유는 생성 개선에 쓰여요.</p>${radios('why', ['비교 문항과 중복', '정답 오류'])}`, ok: '폐기', okClass: 'btn-alert', onOk: () => toast('예시라 실제로 폐기하지는 않았어요') }),
     dsDrawer: () => setDrawer(true),
+    dsColor: (d, el) => palOpen(el),
+    palReset: () => palReset(),
+    palCopy: () => palCopy(),
     dsAnim: () => { S.ds.anim = (S.ds.anim || 0) + 1; render(); },
 
     role: (d) => setRole(d.role, d.to),
     entry: (d, el, e) => { e.preventDefault(); const r = Object.keys(D.ROLES).find((k) => D.ROLES[k].entry === d.entry); if (D.ROLES[S.role].entry === d.entry) go(D.ROLES[S.role].home); else setRole(r); },
-    reset: () => modal({ title: '처음부터 다시 할까요?', body: '<p>이 브라우저에 남은 진행 상태(문항·답안·처리 이력)를 지우고 첫 장면으로 돌아가요.</p>', ok: '처음부터 다시', onOk: () => { const auth = S.auth, lid = S.loginId; localStorage.removeItem(KEY); S = fresh(); S.auth = auth; S.loginId = lid; save(); play.on = false; toast('처음 상태로 되돌렸어요'); lastRoute = null; go('home'); render(); } }),
+    reset: () => modal({ title: '처음부터 다시 할까요?', body: '<p>이 브라우저에 남은 진행 상태(문항·답안·처리 이력)를 지우고 첫 장면으로 돌아가요.</p>', ok: '처음부터 다시', onOk: () => { const auth = S.auth, lid = S.loginId; localStorage.removeItem(KEY); S = fresh(); S.auth = auth; S.loginId = lid; save(); applyTheme(); palSync(true); palClose(); play.on = false; toast('처음 상태로 되돌렸어요'); lastRoute = null; go('home'); render(); } }),
     startGen: () => {
       const f = $('#condform'); const c = {};
       f.querySelectorAll('.sel[data-name]').forEach((s) => { c[s.dataset.name] = s.dataset.name === 'count' ? Number(s.dataset.value) : s.dataset.value; });
@@ -1860,9 +2052,9 @@
     if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tr.click(); }
   });
   /* 스페이스바로 기획 서랍 열고 닫기 — 글 입력 중·선택 상자·확인 창일 때는 넘긴다 */
-  const spaceSkip = (t) => t.closest && (t.closest('input, textarea, [contenteditable="true"], .sel, .sel-float') || $('.modal-back'));
+  const spaceSkip = (t) => t.closest && (t.closest('input, textarea, [contenteditable="true"], .sel, .sel-float, .pal-float') || $('.modal-back'));
   document.addEventListener('keydown', (e) => {
-    if (e.key !== ' ' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || spaceSkip(e.target) || selBox.el) return;
+    if (e.key !== ' ' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || spaceSkip(e.target) || selBox.el || pal.el) return;
     if (S.tour && S.tour.on) { e.preventDefault(); return; } // 안내가 켜진 동안 스페이스바는 기획 서랍을 열지 않는다
     e.preventDefault(); e.stopPropagation();
     setDrawer(!document.body.classList.contains('drawer-open'));
@@ -1871,7 +2063,7 @@
   $('#drawerTab').addEventListener('click', () => setDrawer(!document.body.classList.contains('drawer-open')));
   $('#drawerClose').addEventListener('click', () => setDrawer(false));
   window.addEventListener('hashchange', render);
-  window.addEventListener('storage', (e) => { if (e.key === KEY) { S = load(); render(); } });
+  window.addEventListener('storage', (e) => { if (e.key === KEY) { S = load(); applyTheme(); render(); } });
 
   tick(); render();
   try { if (sessionStorage.getItem('topik-drawer')) setDrawer(true); } catch (e) { /* 무시 */ }
