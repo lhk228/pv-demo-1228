@@ -9,6 +9,7 @@
 @property --bg { syntax: "<color>"; inherits: true; initial-value: #F4F8FC; }
 @property --alert { syntax: "<color>"; inherits: true; initial-value: #C2303F; }
 @property --off-bg { syntax: "<color>"; inherits: true; initial-value: #EEF1F5; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #C2570C; }
 
 
 @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -24,8 +25,11 @@
   --bg: #F4F8FC;
   --alert: #C2303F;
   --off-bg: #EEF1F5;
+  /* 강조색: 최근·추천·주목 데이터 표시에만 쓴다(버튼·머리띠·사이드바·탭·경고에는 쓰지 않는다). 흰 바탕 글자 대비 4.5:1 이상 */
+  --accent: #C2570C;
   /* 주색에서 섞어 만드는 색(자동) — 주색이 바뀌면 같이 바뀐다 */
   --main-deep: color-mix(in srgb, var(--main) 76%, #000);
+  --navy: color-mix(in srgb, var(--main) 55%, var(--ink));
   --tint: color-mix(in srgb, var(--main) 8%, #fff);
   --tint-2: color-mix(in srgb, var(--main) 13%, #fff);
   --line: color-mix(in srgb, var(--main) 12%, #fff);
@@ -33,6 +37,7 @@
   --ink-2: color-mix(in srgb, var(--ink) 75%, #fff);
   --ink-3: color-mix(in srgb, var(--ink) 56%, #fff);
   --alert-tint: color-mix(in srgb, var(--alert) 8%, #fff);
+  --accent-tint: color-mix(in srgb, var(--accent) 8%, #fff);
   /* 고정 색: 면(흰색)과 비활성 글자 회색은 팔레트와 상관없이 그대로 */
   --surface: #FFFFFF;
   --off: #A9B4C2;
@@ -45,7 +50,7 @@
 }
 
 /* 기준 색이 바뀔 때 화면 전체가 같이 부드럽게 따라온다. 끌고 있을 때는 손을 바로 따라간다 */
-:root { transition: --main 360ms var(--ease-out), --sub 360ms var(--ease-out), --ink 360ms var(--ease-out), --bg 360ms var(--ease-out), --alert 360ms var(--ease-out), --off-bg 360ms var(--ease-out); }
+:root { transition: --main 360ms var(--ease-out), --sub 360ms var(--ease-out), --ink 360ms var(--ease-out), --bg 360ms var(--ease-out), --alert 360ms var(--ease-out), --off-bg 360ms var(--ease-out), --accent 360ms var(--ease-out); }
 :root.pal-drag { transition: none; }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 /* 색을 한 번에 바꿔야 할 때(움직임 줄이기 설정·처음 불러올 때) 모든 요소의 전환을 잠깐 끈다 */
@@ -115,17 +120,21 @@ b, strong { font-weight: 600; }
 }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn svg { width: 14px; height: 14px; flex: none; }
-.btn-main { background: var(--main); color: #fff; }
+.btn-main { background: var(--navy); color: #fff; }
+/* 선택된 상태 표시(역할 고르기·머리띠 디자인시스템 버튼)는 행동 버튼이 아니라서 주색 그대로 */
+.btn-on { background: var(--main); color: #fff; }
+/* 머리띠·사이드바 보조 버튼: 테두리 없이 연한 면과 남색 글자 */
+.btn-quiet { background: var(--tint); color: var(--ink); border-color: transparent; }
 .btn-sub { background: var(--tint); color: var(--main); border-color: var(--tint-2); }
-.btn-line { background: var(--surface); color: var(--main); border-color: var(--sub); }
 .btn-alert { background: var(--surface); color: var(--alert); border-color: color-mix(in srgb, var(--alert) 35%, #fff); }
 .btn-sm { height: 26px; padding: 0 10px; font-size: 11px; border-radius: 7px; }
 .btn-lg { height: 40px; padding: 0 20px; font-size: 13px; }
 .btn:disabled, .btn.is-off { background: var(--off-bg); color: var(--off); border-color: var(--off-bg); cursor: not-allowed; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) {
-  .btn-main:hover:not(:disabled) { background: var(--main-deep); box-shadow: 0 4px 12px color-mix(in srgb, var(--main) 22%, transparent); }
+  .btn-main:hover:not(:disabled) { background: color-mix(in srgb, var(--navy) 78%, #000); box-shadow: 0 4px 12px color-mix(in srgb, var(--navy) 22%, transparent); }
+  .btn-quiet:hover:not(:disabled) { background: var(--tint-2); }
+  .btn-on:hover:not(:disabled) { background: var(--main-deep); box-shadow: 0 4px 12px color-mix(in srgb, var(--main) 22%, transparent); }
   .btn-sub:hover:not(:disabled) { background: var(--tint-2); }
-  .btn-line:hover:not(:disabled) { background: var(--tint); }
   .btn-alert:hover:not(:disabled) { background: var(--alert-tint); }
 }
 .btn:focus-visible, .seg button:focus-visible, .navlink:focus-visible { outline: 2px solid var(--sub); outline-offset: 2px; }
@@ -156,7 +165,8 @@ b, strong { font-weight: 600; }
   transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
 }
 .navlink .nid { font-size: 10px; color: var(--ink-3); width: 34px; flex: none; transition: color 220ms var(--ease-out); }
-.navlink .dot { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--sub); opacity: 0; transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); transform: scale(.5); }
+.navlink .dot { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--off); opacity: 0; transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), background-color 240ms var(--ease-out); transform: scale(.5); }
+.navlink.on .dot { background: var(--sub); }
 .navlink.mine .dot { opacity: 1; transform: scale(1); }
 .navlink.on { background: var(--tint); color: var(--main); font-weight: 600; }
 /* 왼쪽 메뉴 선택 표시 — 가로 세그먼트와 같은 구이(끈적하게 늘어났다 붙으며 이동). 표시 면은 주색에서 섞은 --tint 라 팔레트를 따라간다 */
@@ -227,7 +237,9 @@ b, strong { font-weight: 600; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
 .stat { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 .stat .lab { font-size: 11px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
-.stat .val { font-size: 22px; font-weight: 600; color: var(--main); margin-top: 2px; transition: color 300ms var(--ease-out); }
+.stat .val { font-size: 22px; font-weight: 600; color: var(--navy); margin-top: 2px; transition: color 300ms var(--ease-out); }
+.stat.hot .val { color: var(--accent); }
+.stat.hot .meter i { background: var(--accent); }
 .stat .val small { font-size: 12px; color: var(--ink-3); font-weight: 400; margin-left: 2px; }
 .stat .meter { height: 4px; background: var(--tint); border-radius: 99px; margin-top: 8px; overflow: hidden; }
 .stat .meter i { display: block; height: 100%; background: var(--main); border-radius: 99px; transition: width 900ms cubic-bezier(0.33, 1, 0.68, 1); }
@@ -238,6 +250,9 @@ b, strong { font-weight: 600; }
 .table td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; transition: background-color 240ms var(--ease-out); }
 .table tr:last-child td { border-bottom: 0; }
 .table tr.pick td { background: var(--tint); }
+.table tr.rec td { background: var(--accent-tint); }
+.rec-badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; vertical-align: 1px; transition: background-color 300ms var(--ease-out); }
+.table td.best { color: var(--accent); font-weight: 700; transition: color 300ms var(--ease-out); }
 .table tr.click { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .table tr.click:hover td { background: var(--bg); } .table tr.click.pick:hover td { background: var(--tint); } }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -843,13 +858,16 @@ body:not(.show-ids) .navlink .nid { display: none; }
 .dash-seg button { display: inline-flex; align-items: center; gap: 5px; }
 .dash-seg button svg { width: 13px; height: 13px; flex: none; }
 .dash-chart .grid { stroke: var(--tint-2); stroke-dasharray: 3 3; }
-.dash-chart .vbar { fill: var(--main); transform-box: fill-box; transform-origin: 50% 100%; animation: vbarIn 900ms cubic-bezier(0.33, 1, 0.68, 1) both; transition: fill 200ms var(--ease-out); }
+.dash-chart .vbar { fill: var(--main); transform-box: fill-box; transform-origin: 50% 100%; animation: vbarIn 900ms cubic-bezier(0.33, 1, 0.68, 1) both; transition: fill 300ms var(--ease-out); }
 .dash-chart .hit { fill: transparent; }
-.dash-chart .vlab { fill: var(--ink-2); font-weight: 600; }
+.dash-chart .vlab { fill: var(--ink-2); font-weight: 600; transition: fill 300ms var(--ease-out); }
 .dash-chart .grp { fill: var(--ink-2); font-weight: 600; }
-.dash-chart .draw-dot { fill: var(--main); stroke: var(--surface); stroke-width: 2; transition: r 200ms var(--ease-out); }
+.dash-chart .draw-dot { fill: var(--main); stroke: var(--surface); stroke-width: 2; transition: r 200ms var(--ease-out), fill 300ms var(--ease-out); }
+.dash-chart .vbar.cur, .dash-chart .draw-dot.cur { fill: var(--accent); }
+.dash-chart .vlab.cur { fill: var(--accent); }
 @media (hover: hover) and (pointer: fine) {
   .dash-chart .bar-g:hover .vbar { fill: var(--ink); }
+  .dash-chart .bar-g:hover .vbar.cur { fill: var(--accent); }
   .dash-chart .pt-g:hover .draw-dot { r: 5.5; }
 }
 @keyframes vbarIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -857,7 +875,17 @@ body:not(.show-ids) .navlink .nid { display: none; }
 .chart-tip.show { opacity: 1; }
 .empty.denied .denied-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); color: var(--main); }
 .empty.denied .denied-ic svg { width: 18px; height: 18px; }
-@media (prefers-reduced-motion: reduce) { .dash-chart .vbar { animation: none; } }
+.stat .delta { font-size: 11px; font-weight: 600; color: var(--accent); margin-top: 2px; transition: color 300ms var(--ease-out); }
+/* 관리자 대시보드 수치 표 — 응시자 미니 막대, 합격률 평균 대비 색, 연도 경계선 */
+.dash-table .tk { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; width: 96px; }
+.dash-table .tk b { font-weight: 400; }
+.dash-table .tk i { display: block; height: 3px; border-radius: 99px; background: var(--sub); align-self: flex-start; transform-origin: left center; animation: grow 900ms cubic-bezier(0.33, 1, 0.68, 1) 200ms both; }
+.dash-table td.rate { transition: color 300ms var(--ease-out); }
+.dash-table td.rate.hi { color: var(--navy); font-weight: 700; }
+.dash-table td.rate.lo { color: var(--ink-3); }
+.dash-table tr.yr-start td { border-top: 2px solid var(--tint-2); transition: border-color 300ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .dash-table .tk i { animation: none; } .dash-table td.rate, .dash-table tr.yr-start td { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rec-badge, .table td.best, .navlink .dot, .btn-quiet { transition: none; } .dash-chart .vbar { animation: none; } .dash-chart .vbar, .dash-chart .vlab, .dash-chart .draw-dot, .stat .delta { transition: none; } }
 /* 좁은 화면: 대시보드 차트는 위아래로, 객관식 표는 칸 여백을 줄여 패널 안에 */
 @media (max-width: 1280px) { .dash-cols { grid-template-columns: minmax(0, 1fr); } .dash-chart { max-height: 220px; } }
 @media (max-width: 1200px) { .mcq-table th, .mcq-table td { padding-left: 6px; padding-right: 6px; } .mcq-table .chip { white-space: normal; text-align: left; } }

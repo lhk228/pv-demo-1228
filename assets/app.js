@@ -51,8 +51,10 @@
     alert: { name: '위반 표시', use: '규칙 위반·반려에만', def: '#C2303F', presets: ['#C2303F', '#D6452B', '#B3261E', '#A61E4D', '#8C2F39', '#B4540A'] },
     'off-bg': { name: '비활성', use: '못 누를 때만 회색', def: '#EEF1F5', presets: ['#EEF1F5', '#EDF1F1', '#F0F1EC', '#F0EEF4', '#F3EFF1', '#F2F0EC'] },
     bg: { name: '바탕', use: '화면 바닥', def: '#F4F8FC', presets: ['#F4F8FC', '#F3F8F7', '#F5F9F4', '#F6F4FB', '#FBF4F8', '#FBF6F1'] },
+    accent: { name: '강조', use: '최근 회차 등 핵심 강조', def: '#C2570C', presets: ['#C2570C', '#B4540A', '#A84A08', '#C2410C', '#B45309', '#9A3F06'] },
   };
   const PAL_AUTO = [
+    { v: 'navy', name: '남색(버튼)', use: '주 버튼 · 카드 숫자', from: '주색·글자색' },
     { v: 'main-deep', name: '진한 주색', use: '눌렀을 때 버튼', from: '주색' },
     { v: 'tint', name: '옅은 바탕', use: '고른 줄 · 보조 버튼', from: '주색' },
     { v: 'tint-2', name: '더 옅은 바탕', use: '보조 버튼 테두리 · 점선', from: '주색' },
@@ -60,6 +62,7 @@
     { v: 'ink-2', name: '글자 2단계', use: '보조 글자', from: '글자색' },
     { v: 'ink-3', name: '글자 3단계', use: '설명 · 안내', from: '글자색' },
     { v: 'alert-tint', name: '위반 옅은 바탕', use: '위반 표시 바탕', from: '위반색' },
+    { v: 'accent-tint', name: '강조 옅은 바탕', use: '최근 줄 바탕', from: '강조색' },
   ];
   const normHex = (h) => { if (typeof h !== 'string') return null; const m = h.trim().replace(/^#/, ''); if (/^[0-9a-f]{3}$/i.test(m)) return '#' + m.split('').map((c) => c + c).join('').toUpperCase(); return /^[0-9a-f]{6}$/i.test(m) ? '#' + m.toUpperCase() : null; };
   const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -390,10 +393,10 @@
         <a href="#/" data-act="entry" data-entry="platform" class="${entry === 'platform' ? 'on' : ''}">통합 업무 플랫폼</a>
       </nav>
       <span class="head-gap"></span>
-      <button type="button" class="btn btn-line btn-sm tour-open" data-act="tourStart" aria-label="사용법 안내 처음부터 보기"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 6.3a1.7 1.7 0 113 1c-.6.4-1.4.8-1.4 1.7M8 11.2v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>사용법 안내</button>
-      <a class="btn ${r === 'DS' ? 'btn-main' : 'btn-line'} btn-sm ds-open" href="#/DS" aria-label="디자인시스템 열기, 색 팔레트로 색 바꿔 보기"${r === 'DS' ? ' aria-current="page"' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 100 12c.9 0 1.4-.6 1.2-1.3-.3-.8.2-1.7 1.1-1.7H12a2 2 0 002-2C14 4.7 11.3 2 8 2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="5" cy="7.4" r=".9" fill="currentColor"/><circle cx="7.6" cy="5" r=".9" fill="currentColor"/><circle cx="10.6" cy="6" r=".9" fill="currentColor"/></svg>디자인시스템</a>
+      <button type="button" class="btn btn-quiet btn-sm tour-open" data-act="tourStart" aria-label="사용법 안내 처음부터 보기"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 6.3a1.7 1.7 0 113 1c-.6.4-1.4.8-1.4 1.7M8 11.2v.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>사용법 안내</button>
+      <a class="btn ${r === 'DS' ? 'btn-on' : 'btn-quiet'} btn-sm ds-open" href="#/DS" aria-label="디자인시스템 열기, 색 팔레트로 색 바꿔 보기"${r === 'DS' ? ' aria-current="page"' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 100 12c.9 0 1.4-.6 1.2-1.3-.3-.8.2-1.7 1.1-1.7H12a2 2 0 002-2C14 4.7 11.3 2 8 2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="5" cy="7.4" r=".9" fill="currentColor"/><circle cx="7.6" cy="5" r=".9" fill="currentColor"/><circle cx="10.6" cy="6" r=".9" fill="currentColor"/></svg>디자인시스템</a>
       <span class="badge-sec" title="실제 업무에서는 역할별 권한과 2차 인증으로 들어옵니다">보안등급 내부 · 2차 인증 대상</span>
-      <span class="who small muted">${esc(S.auth.id)}님</span><button type="button" class="btn btn-line btn-sm" data-act="logout">로그아웃</button>
+      <span class="who small muted">${esc(S.auth.id)}님</span><button type="button" class="btn btn-quiet btn-sm" data-act="logout">로그아웃</button>
       <label class="switch id-switch" title="화면마다 붙은 기획 ID(W-03 같은 것)를 보여 줘요"><input type="checkbox" data-change="showIds"${S.showIds ? ' checked' : ''}><span class="track"></span>화면 ID</label>
       ${C.roleSwitcher ? `<div class="role-pick"><span class="small muted">역할 바꾸기(시연용)</span>${selHTML({ id: 'rolesel', value: S.role, label: '역할 바꾸기', change: 'role', options: Object.keys(D.ROLES).map((k) => ({ value: k, label: `${D.ENTRIES[D.ROLES[k].entry].name} · ${k}` })) })}</div>` : ''}`;
   }
@@ -408,7 +411,7 @@
         <p class="side-note">점이 붙은 화면이 지금 역할(${esc(S.role)})의 화면이에요.</p>
         <label class="switch"><input type="checkbox" data-change="tags"${S.tags ? ' checked' : ''}><span class="track"></span>제품 꼬리표</label>
         <label class="switch"><input type="checkbox" data-change="caption"${S.caption ? ' checked' : ''}><span class="track"></span>장면 자막</label>
-        <button class="btn btn-line btn-sm" data-act="reset">${ICON.reset}처음부터 다시</button>
+        <button class="btn btn-quiet btn-sm" data-act="reset">${ICON.reset}처음부터 다시</button>
       </div>`;
   }
   function pageHead(p, desc, actions = '') {
@@ -493,8 +496,8 @@
         ${['portal', 'platform'].map((e) => {
           const roles = Object.keys(D.ROLES).filter((k) => D.ROLES[k].entry === e);
           return `<div class="entry panel"><h2>${D.ENTRIES[e].name}</h2><p>${D.ENTRIES[e].desc}</p>
-            <div class="role-list">${roles.map((k) => `<button class="btn ${k === S.role ? 'btn-main' : 'btn-sub'} btn-sm" data-act="role" data-role="${k}">${k}</button>`).join('')}</div>
-            <div><button class="btn btn-line" data-act="role" data-role="${roles[0]}">${D.ENTRIES[e].name} 들어가기${ICON.arrow}</button></div></div>`;
+            <div class="role-list">${roles.map((k) => `<button class="btn ${k === S.role ? 'btn-on' : 'btn-sub'} btn-sm" data-act="role" data-role="${k}">${k}</button>`).join('')}</div>
+            <div><button class="btn btn-quiet" data-act="role" data-role="${roles[0]}">${D.ENTRIES[e].name} 들어가기${ICON.arrow}</button></div></div>`;
         }).join('')}
       </div>
       <div class="flow-strip panel">
@@ -504,7 +507,7 @@
         <ol>${['AI 채점', '채점 책임자 · 확신도 배정', '채점위원 · 점수 입력', '점수 차이 2점 이상이면 제3 채점', '확정·표본 점검'].map((x) => `<li>${x}</li>`).join('')}</ol>
       </div>
       <div style="display:flex;gap:8px;margin-top:16px;align-items:center">
-        <button class="btn btn-line btn-sm" data-act="reset">${ICON.reset}처음부터 다시</button>
+        <button class="btn btn-quiet btn-sm" data-act="reset">${ICON.reset}처음부터 다시</button>
         <span class="hint">오른쪽 ‘기획’ 버튼이나 스페이스바로 화면마다 기획 내용을 열고 닫아요</span>
       </div>
     </div></div>`;
@@ -557,7 +560,7 @@
       ${viewOnly(p)}
       ${S.expired && R === '출제위원장' ? `<div class="note-line anim" style="margin-bottom:12px;background:var(--alert-tint);color:var(--alert)">승인 기한이 지난 문항이 있어요. 기한이 지나면 운영자에게도 알림이 가요.</div>` : ''}
       <div class="panel">${todo.length ? `<ul class="todo">${todo.map((t, i) => `<li class="anim" data-key="todo-${i}-${t.go}"><div><div class="tt">${esc(t.t)}</div><div class="ts">${esc(t.s)}</div></div>${due(t.d, t.late)}<button class="btn btn-main btn-sm" data-act="nav" data-to="${t.go}">열기${ICON.arrow}</button></li>`).join('')}</ul>`
-        : `<div class="empty"><p class="et">${emptyMsg[0]}</p><p class="es">${emptyMsg[1]}</p><button class="btn btn-line btn-sm" data-act="nav" data-to="${R === '채점위원' ? 'A-03' : 'A-08'}">${R === '채점위원' ? '채점 배정 현황 보기' : '처리 이력 보기'}${ICON.arrow}</button></div>`}</div>
+        : `<div class="empty"><p class="et">${emptyMsg[0]}</p><p class="es">${emptyMsg[1]}</p><button class="btn btn-quiet btn-sm" data-act="nav" data-to="${R === '채점위원' ? 'A-03' : 'A-08'}">${R === '채점위원' ? '채점 배정 현황 보기' : '처리 이력 보기'}${ICON.arrow}</button></div>`}</div>
       <p class="hint" style="margin-top:12px">실제 업무에서는 역할별 권한과 2차 인증으로 들어와요. 시연에서는 머리의 ‘역할 바꾸기’로 바꿔요.</p>`;
   };
 
@@ -633,7 +636,7 @@
     if (judge) decide = `<button class="btn btn-main" data-act="judge" data-ok="1" ${mine ? '' : 'disabled'}>${ICON.check}적합 · 승인 요청</button><button class="btn btn-alert" data-act="judge" data-ok="0" ${mine ? '' : 'disabled'}>부적합 · 수정 요청</button>`;
     else decide = `<button class="btn btn-main" data-act="decide" data-d="adopt" ${mine ? '' : 'disabled'}>${ICON.check}채택</button><button class="btn btn-sub" data-act="decide" data-d="revise" ${mine ? '' : 'disabled'}>${ICON.edit}수정 요청</button><button class="btn btn-alert" data-act="decide" data-d="discard" ${mine ? '' : 'disabled'}>${ICON.x}폐기</button>`;
     const note = mine ? (judge ? '심사 의견을 남겨 주세요' : '채택·수정 요청·폐기 중 하나를 골라 주세요') : `지금 ${STAGE[st.stage][1]} 단계라 ${esc(S.role)} 결정은 필요 없어요`;
-    return `${pageHead(p, judge ? 'AI 판정과 출제위원 결정을 함께 보고 심사 의견을 남겨요.' : '규칙 단위 판정과 근거를 보고 문항마다 결정해요.', `<button class="btn btn-line btn-sm" data-act="nav" data-to="W-04">유사 문항 비교${ICON.arrow}</button>`)}
+    return `${pageHead(p, judge ? 'AI 판정과 출제위원 결정을 함께 보고 심사 의견을 남겨요.' : '규칙 단위 판정과 근거를 보고 문항마다 결정해요.', `<button class="btn btn-quiet btn-sm" data-act="nav" data-to="W-04">유사 문항 비교${ICON.arrow}</button>`)}
       ${stepsHTML(D.ITEM_STEPS, itemStepIndex(id))}${viewOnly(p)}
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="small muted">생성 문항 ${idx + 1} / ${D.ITEMS.length}</span>
         <div class="pager">${D.ITEMS.map((x) => { const s2 = S.items[x.id]; const w = s2.stage === 'gen' ? 'pass' : worst(x.id); return `<button class="${x.id === id ? 'on' : ''} st-${w}" data-act="pickItem" data-id="${x.id}" title="${STAGE[s2.stage][1]}"><span class="pd"></span>${x.id}</button>`; }).join('')}</div>
@@ -649,7 +652,7 @@
           <div class="panel-pad">${rulesPanel(id)}</div>
         </div>
         <div class="decide"><span class="state">${note}</span><span class="gap"></span>
-          <button class="btn btn-line btn-sm" data-act="stepItem" data-dir="-1" aria-label="이전 문항">${ICON.back}</button><button class="btn btn-line btn-sm" data-act="stepItem" data-dir="1" aria-label="다음 문항">${ICON.arrow}</button>
+          <button class="btn btn-quiet btn-sm" data-act="stepItem" data-dir="-1" aria-label="이전 문항">${ICON.back}</button><button class="btn btn-quiet btn-sm" data-act="stepItem" data-dir="1" aria-label="다음 문항">${ICON.arrow}</button>
           ${decide}</div>
       </div>${historyHTML([id])}`;
   };
@@ -662,7 +665,7 @@
     const row = (lab, v, th) => `<div class="score-row"><span class="muted">${lab}</span><div class="bar"><i style="width:${v * 100}%"></i></div><b>${v.toFixed(2)}</b></div>`;
     const sv = (k, l) => `<span class="chip ${sm.struct[k] ? 'check' : 'pass'}">${l} ${sm.struct[k] ? '같음' : '다름'}</span>`;
     const past = b.sim.past;
-    return `${pageHead(p, '생성 문항과 비교 문항을 나란히 보고 겹치는 정도를 판단해요.', `<button class="btn btn-line btn-sm" data-act="nav" data-to="W-03">${ICON.back}문항 검토로</button>`)}
+    return `${pageHead(p, '생성 문항과 비교 문항을 나란히 보고 겹치는 정도를 판단해요.', `<button class="btn btn-quiet btn-sm" data-act="nav" data-to="W-03">${ICON.back}문항 검토로</button>`)}
       ${stepsHTML(D.ITEM_STEPS, itemStepIndex(id))}${viewOnly(p)}
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span class="small muted">유사도가 높은 순</span>
         <div class="pager">${D.ITEMS.slice().sort((x, y) => simOf(y.id).sem - simOf(x.id).sem).map((x) => `<button class="${x.id === id ? 'on' : ''} st-${SIMV[simOf(x.id).verdict][0]}" data-act="pickItem" data-id="${x.id}"><span class="pd"></span>${x.id} ${SIMV[simOf(x.id).verdict][1]}</button>`).join('')}</div></div>
@@ -682,7 +685,7 @@
           </div>
         </div>
         <div class="decide"><span class="state">${mine ? '판정을 보고 결정해 주세요' : `지금 ${STAGE[st.stage][1]} 단계예요`}</span><span class="gap"></span>
-          <button class="btn btn-line" data-act="nav" data-to="W-03" ${mine ? '' : 'disabled'}>신규로 두고 검토 계속</button>
+          <button class="btn btn-quiet" data-act="nav" data-to="W-03" ${mine ? '' : 'disabled'}>신규로 두고 검토 계속</button>
           <button class="btn btn-sub" data-act="decide" data-d="revise" ${mine ? '' : 'disabled'}>${ICON.edit}수정 요청</button>
           <button class="btn btn-alert" data-act="decide" data-d="discard" ${mine ? '' : 'disabled'}>${ICON.x}폐기</button></div>
       </div>${historyHTML([id])}`;
@@ -691,7 +694,7 @@
   /* W-05 문항 수정 */
   V['W-05'] = (p) => {
     const list = D.ITEMS.filter((x) => (S.items[x.id] || {}).stage === 'revise');
-    if (!list.length) return `${pageHead(p)}${stepsHTML(D.ITEM_STEPS, itemStepIndex(S.sel.item))}${viewOnly(p)}<div class="panel"><div class="empty"><p class="et">수정 요청받은 문항이 없어요</p><p class="es">출제위원이 문항 검토에서 ‘수정 요청’을 누르면 여기에 떠요.</p><button class="btn btn-line btn-sm" data-act="nav" data-to="W-03">문항 검토 보기${ICON.arrow}</button></div></div>`;
+    if (!list.length) return `${pageHead(p)}${stepsHTML(D.ITEM_STEPS, itemStepIndex(S.sel.item))}${viewOnly(p)}<div class="panel"><div class="empty"><p class="et">수정 요청받은 문항이 없어요</p><p class="es">출제위원이 문항 검토에서 ‘수정 요청’을 누르면 여기에 떠요.</p><button class="btn btn-quiet btn-sm" data-act="nav" data-to="W-03">문항 검토 보기${ICON.arrow}</button></div></div>`;
     const id = list.some((x) => x.id === S.sel.item) ? S.sel.item : list[0].id;
     const b = ITEM[id], st = S.items[id], mine = can(p.id);
     const running = !!st.verifyAt;
@@ -722,8 +725,8 @@
   V['W-06'] = (p) => {
     const list = D.ITEMS.filter((x) => (S.items[x.id] || {}).stage === 'approve');
     const mine = can(p.id);
-    const head = pageHead(p, '심사를 마친 문항을 묶음으로 승인하거나 반려해요.', `<button class="btn btn-line btn-sm" data-act="expire" ${mine ? '' : 'disabled'}>${S.expired ? '기한 되돌리기' : '기한이 지난 경우 보기'}</button>`);
-    if (!list.length) return `${head}${stepsHTML(D.ITEM_STEPS, itemStepIndex(S.sel.item))}${viewOnly(p)}<div class="panel"><div class="empty"><p class="et">승인할 문항이 없어요</p><p class="es">심사위원이 ‘적합’으로 넘긴 문항이 여기에 모여요.</p><button class="btn btn-line btn-sm" data-act="nav" data-to="A-02">이관 검수 보기${ICON.arrow}</button></div></div>`;
+    const head = pageHead(p, '심사를 마친 문항을 묶음으로 승인하거나 반려해요.', `<button class="btn btn-quiet btn-sm" data-act="expire" ${mine ? '' : 'disabled'}>${S.expired ? '기한 되돌리기' : '기한이 지난 경우 보기'}</button>`);
+    if (!list.length) return `${head}${stepsHTML(D.ITEM_STEPS, itemStepIndex(S.sel.item))}${viewOnly(p)}<div class="panel"><div class="empty"><p class="et">승인할 문항이 없어요</p><p class="es">심사위원이 ‘적합’으로 넘긴 문항이 여기에 모여요.</p><button class="btn btn-quiet btn-sm" data-act="nav" data-to="A-02">이관 검수 보기${ICON.arrow}</button></div></div>`;
     const id = list.some((x) => x.id === S.sel.item) ? S.sel.item : list[0].id;
     const st = S.items[id];
     return `${head}${stepsHTML(D.ITEM_STEPS, itemStepIndex(id))}${viewOnly(p)}
@@ -781,7 +784,7 @@
     const view = S.view;
     let text = esc(view === 'norm' && a.norm ? a.norm : a.text);
     a.errs.forEach((e) => { text = view === 'norm' && a.norm ? text.replace(esc(e.fix), `<mark class="fixed">${esc(e.fix)}</mark>`) : text.replace(esc(e.w), `<mark class="hl" title="${esc(e.kind)}: ${esc(e.fix)}">${esc(e.w)}</mark>`); });
-    const listHTML = list.length ? answerList(list, 'w') : `<div class="empty"><p class="es">${tab === 'wait' ? '배정된 답안이 없어요. 채점 책임자가 배정하면 떠요.' : '확정한 답안이 아직 없어요.'}</p>${tab === 'wait' ? `<button class="btn btn-line btn-sm" data-act="nav" data-to="A-03">채점 배정 현황${ICON.arrow}</button>` : ''}</div>`;
+    const listHTML = list.length ? answerList(list, 'w') : `<div class="empty"><p class="es">${tab === 'wait' ? '배정된 답안이 없어요. 채점 책임자가 배정하면 떠요.' : '확정한 답안이 아직 없어요.'}</p>${tab === 'wait' ? `<button class="btn btn-quiet btn-sm" data-act="nav" data-to="A-03">채점 배정 현황${ICON.arrow}</button>` : ''}</div>`;
     return `${pageHead(p, '원문을 그대로 읽고, AI 근거를 참고해 점수를 매겨요.', `<label class="switch"><input type="checkbox" data-change="hideAi"${S.hideAi ? ' checked' : ''}><span class="track"></span>AI 점수 숨김</label>`)}
       ${stepsHTML(D.SCORE_STEPS, scoreStepIndex(a.id))}${viewOnly(p)}
       <div class="cols cols-1-2">
@@ -879,7 +882,7 @@
             <p class="hint" style="margin-top:4px">시연 화면이라 소리는 나지 않고 재생 위치만 움직여요.</p>
             <div class="sec-title" style="margin-top:14px">원전사 <span class="aside">들리는 대로 적은 글</span></div>
             <div class="seglist">${a.segs.map((g, i) => `<button class="${i === segNow ? 'on' : ''}" data-act="seg" data-t="${g.t[0]}"><span class="st">${g.t[0]}~${g.t[1]}초</span><span>${esc(g.raw)}</span></button>`).join('')}</div>
-            <button class="btn btn-line btn-sm" style="margin-top:8px" data-act="corr">${S.corr ? '교정문 접기' : '교정문 펼치기'}</button>
+            <button class="btn btn-quiet btn-sm" style="margin-top:8px" data-act="corr">${S.corr ? '교정문 접기' : '교정문 펼치기'}</button>
             <div class="collapse ${S.corr ? 'open' : ''}"><div><div class="reason" style="margin-top:8px">${a.segs.map((g) => esc(g.fix)).join(' ')}</div></div></div>
           </div>
           <div class="cols cols-2" style="gap:0;border-top:1px solid var(--line)">
@@ -921,16 +924,16 @@
       <div class="stats">
         <div class="stat"><div class="lab">문항 출제 진행</div><div class="val">${done}<small>/ ${5 - disc}건 등록</small></div><div class="meter"><i style="width:${pct(done, Math.max(1, 5 - disc))}%"></i></div></div>
         <div class="stat"><div class="lab">채점 확정</div><div class="val">${fin}<small>/ ${ans.length}건</small></div><div class="meter"><i style="width:${pct(fin, ans.length)}%"></i></div></div>
-        <div class="stat"><div class="lab">점검 필요</div><div class="val">${attn.length}<small>건</small></div><div class="meter"><i style="width:${Math.min(100, attn.length * 14)}%"></i></div></div>
+        <div class="stat hot"><div class="lab">점검 필요</div><div class="val">${attn.length}<small>건</small></div><div class="meter"><i style="width:${Math.min(100, attn.length * 14)}%"></i></div></div>
         <div class="stat"><div class="lab">전체 규모 ${mock()}</div><div class="val">1,240<small>건 답안</small></div><div class="meter"><i style="width:64%"></i></div></div>
       </div>
       <div class="cols cols-2-1">
         <div class="panel"><div class="panel-pad" style="padding-bottom:4px"><div class="sec-title">점검이 필요한 항목 <span class="aside">누르면 그 역할로 바꿔 열어요</span></div></div>
-          ${attn.length ? `<ul class="todo">${attn.map((x) => `<li class="anim" data-key="attn-${x[2]}-${x[0].slice(0, 6)}"><div><div class="tt">${esc(x[0])}</div><div class="ts">${esc(x[1])} · ${x[2]}</div></div><button class="btn btn-sub btn-sm" style="margin-left:auto" data-act="role" data-role="${x[3]}" data-to="${x[2]}">${j(x[3], '로')} 열기${ICON.arrow}</button></li>`).join('')}</ul>` : `<div class="empty"><p class="et">점검할 항목이 없어요</p><p class="es">출제·채점 흐름을 모두 마쳤어요. 성능 현황판과 처리 이력을 보세요.</p></div>`}
+          ${attn.length ? `<ul class="todo">${attn.map((x, xi) => `<li class="anim" data-key="attn-${x[2]}-${x[0].slice(0, 6)}"><div><div class="tt">${esc(x[0])}</div><div class="ts">${esc(x[1])} · ${x[2]}</div></div><button class="btn ${xi === 0 ? 'btn-main' : 'btn-sub'} btn-sm" style="margin-left:auto" data-act="role" data-role="${x[3]}" data-to="${x[2]}">${j(x[3], '로')} 열기${ICON.arrow}</button></li>`).join('')}</ul>` : `<div class="empty"><p class="et">점검할 항목이 없어요</p><p class="es">출제·채점 흐름을 모두 마쳤어요. 성능 현황판과 처리 이력을 보세요.</p></div>`}
         </div>
         <div class="panel panel-pad"><div class="sec-title">준비 상태 ${mock()}</div>
           <dl class="kv" style="grid-template-columns:96px 1fr"><dt>지침 규칙</dt><dd>124개 ${tag('WEA Ont')}</dd><dt>메타 규칙</dt><dd>21건 ${tag('WEA Ont')}</dd><dt>어휘 목록</dt><dd>기초 v1.2 (모의)</dd><dt>데이터셋</dt><dd>스냅샷 2026-12-20 ${tag('WEA Tools')}</dd><dt>채점 모델</dt><dd>쓰기 LoRA r3 · 말하기 r2 ${tag('Model Studio')}</dd><dt>개인정보 점검</dt><dd><span class="chip pass">통과</span></dd></dl>
-          <hr class="divider"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line btn-sm" data-act="nav" data-to="A-07">성능 현황판${ICON.arrow}</button><button class="btn btn-line btn-sm" data-act="nav" data-to="A-08">처리 이력${ICON.arrow}</button></div>
+          <hr class="divider"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sub btn-sm" data-act="nav" data-to="A-07">성능 현황판${ICON.arrow}</button><button class="btn btn-sub btn-sm" data-act="nav" data-to="A-08">처리 이력${ICON.arrow}</button></div>
         </div>
       </div>`;
   };
@@ -944,7 +947,7 @@
   V['A-02'] = (p) => {
     const list = D.ITEMS.filter((x) => ['transfer', 'done'].includes((S.items[x.id] || {}).stage));
     const head = pageHead(p, '승인된 문항을 메타 21건으로 점검하고 표준 형식으로 문제은행에 넘겨요.', C.bankLink === 'export' ? `<span class="tag" style="font-size:11px">직접 연계는 목표모델</span>` : '');
-    if (!list.length) return `${head}${stepsHTML(D.ITEM_STEPS, itemStepIndex(S.sel.item))}${viewOnly(p)}<div class="panel"><div class="empty"><p class="et">이관할 문항이 없어요</p><p class="es">위원회가 승인한 문항이 여기에 떠요.</p><button class="btn btn-line btn-sm" data-act="role" data-role="출제위원장" data-to="W-06">위원회 승인 보기${ICON.arrow}</button></div></div>`;
+    if (!list.length) return `${head}${stepsHTML(D.ITEM_STEPS, itemStepIndex(S.sel.item))}${viewOnly(p)}<div class="panel"><div class="empty"><p class="et">이관할 문항이 없어요</p><p class="es">위원회가 승인한 문항이 여기에 떠요.</p><button class="btn btn-quiet btn-sm" data-act="role" data-role="출제위원장" data-to="W-06">위원회 승인 보기${ICON.arrow}</button></div></div>`;
     const id = list.some((x) => x.id === S.sel.item) ? S.sel.item : list[0].id;
     const st = S.items[id], mine = can(p.id) && st.stage === 'transfer';
     const ok = metaOk(id);
@@ -964,7 +967,7 @@
             <div class="json">${esc(S.sel.ftab === 'json' ? exportJSON(id) : csv)}</div>
           </div>
           <div class="decide"><span class="state">${st.stage === 'done' ? '문제은행에 등록했어요' : ok ? '점검을 마쳤어요. 등록할 수 있어요' : '빠진 메타를 먼저 채워 주세요'}</span><span class="gap"></span>
-            <button class="btn btn-line" disabled title="반출 승인이 있어야 내려받을 수 있어요">${ICON.lock}내려받기 · 반출 승인 필요</button>
+            <button class="btn btn-quiet" disabled title="반출 승인이 있어야 내려받을 수 있어요">${ICON.lock}내려받기 · 반출 승인 필요</button>
             <button class="btn btn-main" data-act="register" ${mine && ok ? '' : 'disabled'}>${ICON.check}문제은행 등록</button></div>
         </div>
       </div>${historyHTML([id])}`;
@@ -977,7 +980,7 @@
     const mine = can(p.id);
     const action = (a) => {
       const st = S.answers[a.id];
-      if (st.stage !== 'ai') return st.stage === 'final' ? `<span class="small muted">${st.auto ? (S.sampled[a.id] ? '자동 확정 · 표본 점검 완료' : '자동 확정') : st.except ? '책임자 판정' : '전문가 확정'}</span>${st.auto && !S.sampled[a.id] ? ` <button class="btn btn-line btn-sm" data-act="sample" data-id="${a.id}" ${mine ? '' : 'disabled'}>표본 점검</button>` : ''}` : '<span class="small muted">채점위원 처리 중</span>';
+      if (st.stage !== 'ai') return st.stage === 'final' ? `<span class="small muted">${st.auto ? (S.sampled[a.id] ? '자동 확정 · 표본 점검 완료' : '자동 확정') : st.except ? '책임자 판정' : '전문가 확정'}</span>${st.auto && !S.sampled[a.id] ? ` <button class="btn btn-quiet btn-sm" data-act="sample" data-id="${a.id}" ${mine ? '' : 'disabled'}>표본 점검</button>` : ''}` : '<span class="small muted">채점위원 처리 중</span>';
       if (a.conf === 'high') return `<button class="btn btn-sub btn-sm" data-act="autoFinal" data-id="${a.id}" ${mine ? '' : 'disabled'}>자동 확정</button>`;
       if (a.conf === 'except') return `<button class="btn btn-alert btn-sm" data-act="except" data-id="${a.id}" ${mine ? '' : 'disabled'}>무응답 0점 확정</button>`;
       return `<button class="btn btn-main btn-sm" data-act="assign" data-id="${a.id}" ${mine ? '' : 'disabled'}>전문가 배정</button>`;
@@ -1010,10 +1013,10 @@
           <p class="hint" style="margin-top:10px;text-align:center">대각선은 두 점수가 같은 칸이에요. 오른쪽 위는 AI가 짜게, 왼쪽 아래는 후하게 준 경우예요</p></div>
         <div class="panel panel-pad"><div class="sec-title">운영 시나리오 비교 ${mock()} <span class="aside">본격 운영 전에 운영 방식을 정하는 검토용</span></div>
           <table class="table"><thead><tr><th>시나리오</th><th class="num">일치도</th><th class="num">재채점 비율</th><th class="num">소요시간</th></tr></thead>
-          <tbody>${D.SCENARIOS.map((s) => `<tr class="${s.k === 'B' ? 'pick' : ''}"><td><b>${s.k}</b> ${s.name}</td><td class="num">${s.agree}</td><td class="num">${s.rescore}</td><td class="num">${s.time}</td></tr>`).join('')}</tbody></table>
+          <tbody>${D.SCENARIOS.map((s) => `<tr class="${s.k === 'B' ? 'rec' : ''}"><td><b>${s.k}</b> ${s.name}${s.k === 'B' ? '<span class="rec-badge">추천</span>' : ''}</td><td class="num">${s.agree}</td><td class="num">${s.rescore}</td><td class="num">${s.time}</td></tr>`).join('')}</tbody></table>
           <div class="sec-title" style="margin-top:18px">쓰기 모형 비교 ${mock()} <span class="aside">본격 운영 전에 쓸 모형을 정하는 검토용</span></div>
           <table class="table"><thead><tr><th>모형</th><th class="num">가중 일치도${help(METRIC_TIP['가중 일치도'], 1)}</th><th class="num">인접 일치율${help(METRIC_TIP['인접 일치율'], 1)}</th><th class="num">평균 점수 차이${help(METRIC_TIP['평균 점수 차이'], 1)}</th></tr></thead>
-          <tbody>${D.MODEL_CMP.filter((m) => C.writingModels.includes(m.m)).map((m) => `<tr><td>${m.m}</td><td class="num">${m.qwk}</td><td class="num">${m.adj}</td><td class="num">${m.smd}</td></tr>`).join('')}</tbody></table></div>
+          <tbody>${(() => { const ms = D.MODEL_CMP.filter((m) => C.writingModels.includes(m.m)); const top = ms.reduce((b, m) => (+m.qwk > +b.qwk ? m : b), ms[0]); return ms.map((m) => { const c = m === top ? ' best' : ''; return `<tr><td>${m.m}</td><td class="num${c}">${m.qwk}</td><td class="num${c}">${m.adj}</td><td class="num${c}">${m.smd}</td></tr>`; }).join(''); })()}</tbody></table></div>
       </div>
       <div class="panel panel-pad" style="margin-top:16px"><div class="sec-title">이번 시연에서 전문가가 확정한 답안</div>
         ${fins.length ? `<table class="table"><thead><tr><th>답안</th><th class="num">AI 합계</th><th class="num">1차 전문가</th><th class="num">제3 채점</th><th class="num">확정</th><th>처리</th></tr></thead><tbody>${fins.map((a) => { const st = S.answers[a.id]; return `<tr><td><b>${a.id}</b></td><td class="num">${sumAi(a)}</td><td class="num">${sumObj(st.e1) ?? '–'}</td><td class="num">${sumObj(st.e3) ?? '–'}</td><td class="num"><b>${sumObj(st.fin)}</b></td><td>${st.e3 ? '<span class="chip check">점수 차이로 제3 채점</span>' : '<span class="chip pass">1점 이내 확정</span>'}</td></tr>`; }).join('')}</tbody></table>`
@@ -1038,7 +1041,7 @@
     const avg = list.reduce((a, x) => a + x.p, 0) / list.length; const flagged = list.filter((x) => x.flags.length).length;
     const pick = selHTML({ value: ex.key, label: '분석할 회차', change: 'exam', options: D.EXAMS.slice().reverse().map((e) => ({ value: e.key, label: `${e.year}년 ${e.round}회차` })) });
     const th = (n, end) => `<th class="num">${n}${help(MCQ_TIP[n], end)}</th>`;
-    return `${pageHead({ ...p, title: `${ex.year}년 ${ex.round}회차 시험 분석` }, '회차를 고르면 요약과 문항 통계가 바뀌어요. 문항을 누르면 오른쪽에서 곡선을 볼 수 있어요.', `${pick}<button class="btn btn-line btn-sm" data-act="nav" data-to="A-06">척도 변환표${ICON.arrow}</button>`)}${viewOnly(p)}
+    return `${pageHead({ ...p, title: `${ex.year}년 ${ex.round}회차 시험 분석` }, '회차를 고르면 요약과 문항 통계가 바뀌어요. 문항을 누르면 오른쪽에서 곡선을 볼 수 있어요.', `${pick}<button class="btn btn-quiet btn-sm" data-act="nav" data-to="A-06">척도 변환표${ICON.arrow}</button>`)}${viewOnly(p)}
       <div class="stats" data-key="mcq-sum-${ex.key}">
         <div class="stat"><div class="lab">응시자 수 ${mock()}</div><div class="val">${ex.takers.toLocaleString('ko-KR')}<small>명</small></div></div>
         <div class="stat"><div class="lab">문항 수 ${mock()}</div><div class="val">${list.length}<small>문항</small></div></div>
@@ -1075,7 +1078,7 @@
   /* A-06 척도 변환표 */
   V['A-06'] = (p) => {
     const changed = D.CONVERT.filter((r) => r.gOld !== r.gNew);
-    return `${pageHead(p, '새 변환표를 기존 변환표와 비교해 등급이 바뀌는 구간을 확인해요.', `<button class="btn btn-line btn-sm" data-act="nav" data-to="A-05">${ICON.back}객관식 분석표</button>`)}${viewOnly(p)}
+    return `${pageHead(p, '새 변환표를 기존 변환표와 비교해 등급이 바뀌는 구간을 확인해요.', `<button class="btn btn-quiet btn-sm" data-act="nav" data-to="A-05">${ICON.back}객관식 분석표</button>`)}${viewOnly(p)}
       <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <div class="stat"><div class="lab">비교 구간 ${mock()}</div><div class="val">${D.CONVERT.length}<small>구간</small></div></div>
         <div class="stat"><div class="lab">등급이 바뀐 구간 ${mock()}</div><div class="val">${changed.length}<small>구간</small></div></div>
@@ -1090,7 +1093,7 @@
   /* A-07 성능 현황판 */
   V['A-07'] = (p) => {
     const vc = (v) => v === '적용 가능' ? 'pass' : v === '조건부' ? 'check' : 'fail';
-    return `${pageHead(p, '분야 6개의 목표·하한·실측을 보고 시범 검증 결과를 판단해요.', `<button class="btn btn-line btn-sm" data-act="nav" data-to="A-08">처리 이력·계보${ICON.arrow}</button>`)}${viewOnly(p)}
+    return `${pageHead(p, '분야 6개의 목표·하한·실측을 보고 시범 검증 결과를 판단해요.', `<button class="btn btn-quiet btn-sm" data-act="nav" data-to="A-08">처리 이력·계보${ICON.arrow}</button>`)}${viewOnly(p)}
       <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['적용 가능', '조건부', '보완 필요'].map((v) => `<div class="stat"><div class="lab">${v} ${mock()}</div><div class="val">${D.PERF.filter((r) => r.verdict === v).length}<small>분야</small></div></div>`).join('')}</div>
       <div class="panel"><div class="panel-pad" style="padding-bottom:4px"><div class="sec-title">분야별 성능 ${mock()} <span class="aside">목표·하한 값은 예시 · 제안서 최종 지표 확인 필요</span></div></div>
         <table class="table"><thead><tr><th>분야</th><th>지표</th><th class="num">목표</th><th class="num">하한</th><th class="num">실측</th><th style="width:140px">목표 대비</th><th>판정</th><th class="num">처리시간</th></tr></thead>
@@ -1144,8 +1147,8 @@
     return `<svg class="chart dash-chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${view === 'round' ? '회차별' : '연도별'} 응시자 수 막대 차트" data-key="takers-${view}">
       ${[0, 1, 2, 3, 4].map((i) => { const v = (top / 4) * i; return `<line class="${i ? 'grid' : 'axis'}" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 3}" text-anchor="end">${fmtN(v)}</text>`; }).join('')}
       ${rows.map((r, i) => { const x = L + bw * i + (bw - w) / 2, y = Y(r.takers); const last = i === rows.length - 1;
-        return `<g class="bar-g" data-ctip="${r.full} · 응시자 ${fmtN(r.takers)}명"><rect class="hit" x="${L + bw * i}" y="${T}" width="${bw}" height="${ph}"/><rect class="vbar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(T + ph - y).toFixed(1)}" rx="3" style="animation-delay:${i * 35}ms"/>
-          ${view === 'year' || last ? `<text class="vlab" x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle">${fmtN(r.takers)}</text>` : ''}
+        return `<g class="bar-g" data-ctip="${r.full} · 응시자 ${fmtN(r.takers)}명"><rect class="hit" x="${L + bw * i}" y="${T}" width="${bw}" height="${ph}"/><rect class="vbar${last ? ' cur' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(T + ph - y).toFixed(1)}" rx="3" style="animation-delay:${i * 35}ms"/>
+          ${view === 'year' || last ? `<text class="vlab${last ? ' cur' : ''}" x="${(x + w / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle">${fmtN(r.takers)}</text>` : ''}
           <text x="${(x + w / 2).toFixed(1)}" y="${H - B + 13}" text-anchor="middle">${r.lab}</text>${r.grp ? `<text class="grp" x="${(L + bw * i + 2).toFixed(1)}" y="${H - 4}">${r.grp}</text>` : ''}</g>`; }).join('')}
     </svg>`;
   }
@@ -1174,6 +1177,7 @@
     const view = S.dash, rows = examRows(view), all = examRows('year');
     const tT = all.reduce((a, r) => a + r.takers, 0), tP = all.reduce((a, r) => a + r.passed, 0);
     const lastR = D.EXAMS[D.EXAMS.length - 1], prevR = D.EXAMS[D.EXAMS.length - 2], diff = lastR.takers - prevR.takers;
+    const lastV = rows[rows.length - 1], prevV = rows[rows.length - 2], pct = (lastV.takers / prevV.takers - 1) * 100;
     const seg = `<span class="seg dash-seg" role="group" aria-label="보기 단위"><button type="button" class="${view === 'round' ? 'on' : ''}" data-act="dashView" data-v="round" aria-pressed="${view === 'round'}">${ICON.bars}회차별</button><button type="button" class="${view === 'year' ? 'on' : ''}" data-act="dashView" data-v="year" aria-pressed="${view === 'year'}">${ICON.cal}연도별</button></span>`;
     const span = `${D.EXAMS[0].year}~${lastR.year}년 ${D.EXAMS.length}개 회차`;
     return `${pageHead(p, '회차별·연도별 응시자 수와 합격률을 한눈에 봐요. 값은 모두 예시예요.', seg)}
@@ -1181,15 +1185,16 @@
         <div class="stat"><div class="lab">누적 응시자 ${mock()}</div><div class="val">${fmtN(tT)}<small>명</small></div></div>
         <div class="stat"><div class="lab">누적 합격자 ${mock()}</div><div class="val">${fmtN(tP)}<small>명</small></div></div>
         <div class="stat"><div class="lab">전체 합격률${help('전체 합격자 수를 전체 응시자 수로 나눈 값이에요. 회차 합격률의 평균이 아니에요')} ${mock()}</div><div class="val">${(tP / tT * 100).toFixed(1)}%</div></div>
-        <div class="stat"><div class="lab">최근 회차 응시자${help(`${lastR.year}년 ${lastR.round}회차 값이에요. 앞 회차보다 ${diff >= 0 ? '+' : ''}${fmtN(diff)}명`, 1)} ${mock()}</div><div class="val">${fmtN(lastR.takers)}<small>명</small></div></div>
+        <div class="stat"><div class="lab">${view === 'year' ? '최근 연도' : '최근 회차'} 응시자${help(view === 'year' ? `${lastV.full.replace(/ 회차 \d+개 합계$/, '')} 응시자 합계예요. 앞 연도보다 ${lastV.takers - prevV.takers >= 0 ? '+' : ''}${fmtN(lastV.takers - prevV.takers)}명` : `${lastR.year}년 ${lastR.round}회차 값이에요. 앞 회차보다 ${diff >= 0 ? '+' : ''}${fmtN(diff)}명`, 1)} ${mock()}</div><div class="val">${fmtN(lastV.takers)}<small>명</small></div><div class="delta">${view === 'year' ? '직전 연도' : '직전 회차'} 대비 ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</div></div>
       </div>
       <div class="cols cols-2 dash-cols">
         <div class="panel panel-pad"><div class="sec-title">${view === 'round' ? '회차별' : '연도별'} 응시자 수 ${mock()} <span class="aside">${span}</span></div>${takersChart(rows, view)}</div>
         <div class="panel panel-pad"><div class="sec-title">${view === 'round' ? '회차별' : '연도별'} 합격률 ${mock()} <span class="aside">합격자 ÷ 응시자</span></div>${rateChart(rows, view)}</div>
       </div>
       <div class="panel" style="margin-top:16px"><div class="panel-pad" style="padding-bottom:4px"><div class="sec-title">${view === 'round' ? '회차별' : '연도별'} 수치 ${mock()} <span class="aside">${view === 'year' ? '연도 값은 그해 회차를 더한 값이고, 합격률은 합격자 합을 응시자 합으로 나눠요' : '차트에 마우스를 올려도 같은 값이 보여요'}</span></div></div>
-        <table class="table" data-key="dash-table-${view}"><thead><tr><th>${view === 'round' ? '회차' : '연도'}</th>${view === 'year' ? '<th class="num">회차 수</th>' : ''}<th class="num">응시자</th><th class="num">합격자</th><th class="num">합격률</th></tr></thead>
-        <tbody>${rows.slice().reverse().map((r) => `<tr><td>${r.full.replace(/ 회차 \d+개 합계$/, '')}</td>${view === 'year' ? `<td class="num">${r.n}</td>` : ''}<td class="num">${fmtN(r.takers)}</td><td class="num">${fmtN(r.passed)}</td><td class="num">${(passRate(r) * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>`;
+        <table class="table dash-table" data-key="dash-table-${view}"><thead><tr><th>${view === 'round' ? '회차' : '연도'}</th>${view === 'year' ? '<th class="num">회차 수</th>' : ''}<th class="num">응시자</th><th class="num">합격자</th><th class="num">합격률</th></tr></thead>
+        <tbody>${(() => { const maxT = Math.max(...rows.map((r) => r.takers)), avg = tP / tT, yr = (r) => parseInt(r.full, 10); const rev = rows.slice().reverse();
+          return rev.map((r, i) => `<tr class="${view === 'round' && i > 0 && yr(rev[i - 1]) !== yr(r) ? 'yr-start' : ''}"><td>${r.full.replace(/ 회차 \d+개 합계$/, '')}${i === 0 ? '<span class="rec-badge">최근</span>' : ''}</td>${view === 'year' ? `<td class="num">${r.n}</td>` : ''}<td class="num"><span class="tk"><b>${fmtN(r.takers)}</b><i style="width:${(r.takers / maxT * 100).toFixed(1)}%"></i></span></td><td class="num">${fmtN(r.passed)}</td><td class="num rate ${passRate(r) >= avg ? 'hi' : 'lo'}">${(passRate(r) * 100).toFixed(1)}%</td></tr>`).join(''); })()}</tbody></table></div>`;
   };
 
   /* 차트 말풍선 — 막대·점 위에 마우스를 올리면 값이 뜬다(표에도 같은 값) */
@@ -1210,9 +1215,10 @@
     return `<div class="page-head"><div><div class="eyebrow">시연 화면 공통${mock('화면 예시')}</div><h1>디자인시스템</h1>
       <p class="desc">시연 화면에서 쓰는 색·글자·부품을 모아 둔 곳이에요. 눌러 보면 실제로 움직여요.</p></div></div>
       <div class="panel ds">
-      ${dsRow('색', '주색·보조색·글자색 세 가지가 기준이에요. 칸을 누르면 팔레트가 열리고, 고른 색이 화면 전체에 바로 반영돼요', `<div class="ds-line"><button class="btn btn-line" data-act="palReset">${ICON.reset}원래대로</button><button class="btn btn-sub" data-act="palCopy">${ICON.copy}색 값 복사</button></div>
+      ${dsRow('색', '주색·보조색·글자색 세 가지가 기준이고, 강조색은 최근·추천·주목 데이터 표시용이에요. 칸을 누르면 팔레트가 열리고, 고른 색이 화면 전체에 바로 반영돼요', `<div class="ds-line"><button class="btn btn-quiet" data-act="palReset">${ICON.reset}원래대로</button><button class="btn btn-sub" data-act="palCopy">${ICON.copy}색 값 복사</button></div>
         <div class="ds-grid" style="margin-top:14px">${palCell('main')}${palCell('sub')}${palCell('ink')}</div>
         <div class="ds-grid" style="margin-top:12px">${palCell('alert')}${palCell('off-bg')}${palCell('bg')}</div>
+        <div class="ds-grid" style="margin-top:12px">${palCell('accent')}</div>
         <div class="ds-sub-title">자동으로 만들어지는 색</div>
         <div class="ds-grid">${PAL_AUTO.map(palAuto).join('')}</div>
         <p class="hint" style="margin-top:12px">위반 표시는 주색을 따라 바뀌지 않아요. 글자 대비가 너무 낮아지면 칸 옆에 알려 드려요</p>`)}
@@ -1222,7 +1228,7 @@
         <div><span class="small muted">본문</span><p style="font-size:13px">규칙 단위 판정과 근거를 보고 문항마다 결정해요.</p></div>
         <div><span class="small muted">보조 설명</span><p style="font-size:11px;color:var(--ink-3)">화면 구성을 보여 주려고 새로 쓴 예시예요.</p></div></div>`)}
       ${dsRow('버튼', '모든 버튼은 면이나 테두리가 있어요. 메인은 화면마다 하나, 회색은 못 누를 때만', `<div class="ds-line">
-        <button class="btn btn-main">${ICON.check}채택</button><button class="btn btn-sub">${ICON.edit}수정 요청</button><button class="btn btn-line">다음 화면${ICON.arrow}</button><button class="btn btn-alert">${ICON.x}폐기</button><button class="btn btn-main" disabled>못 누름</button></div>
+        <button class="btn btn-main">${ICON.check}채택</button><button class="btn btn-sub">${ICON.edit}수정 요청</button><button class="btn btn-quiet">다음 화면${ICON.arrow}</button><button class="btn btn-alert">${ICON.x}폐기</button><button class="btn btn-main" disabled>못 누름</button></div>
         <div class="ds-line"><button class="btn btn-main btn-lg">크게</button><button class="btn btn-main">보통</button><button class="btn btn-main btn-sm">작게</button></div>`)}
       ${dsRow('상태 표시', '판정은 세 단계, 진행 상태는 같은 모양으로', `<div class="ds-line">${chipV('pass')}${chipV('check')}${chipV('fail')}<span class="chip wait">대기</span><span class="chip done">확정</span><span class="chip off">폐기</span>${confChip('high')}${confChip('low')}</div>
         <div class="ds-line"><span class="mock">예시</span><span class="tag">제품 꼬리표</span><span class="layer l1">업무 화면</span><span class="layer l2">연결 계층</span><span class="layer l3">제품 엔진</span></div>`)}
@@ -1238,7 +1244,7 @@
       ${dsRow('문항 표시', '규칙에 걸린 낱말은 빨간 밑줄, 수정을 적용해 고친 낱말은 파란 밑줄', `<div style="max-width:560px">${itemPanel('Q3').replace('class="qbox"', 'class="qbox" style="padding:0"')}</div>`)}
       ${dsRow('알림과 창', '결과 알림은 가운데 아래 토스트, 되돌리기 어려운 결정은 확인 창, 기획 내용은 오른쪽 서랍(스페이스바로도 열고 닫음)', `<div class="ds-line">
         <button class="btn btn-sub" data-act="dsToast">토스트 띄우기</button><button class="btn btn-alert" data-act="dsToast" data-k="alert">경고 토스트</button>
-        <button class="btn btn-line" data-act="dsModal">확인 창 열기</button><button class="btn btn-line" data-act="dsDrawer">기획 서랍 열기</button></div>`)}
+        <button class="btn btn-quiet" data-act="dsModal">확인 창 열기</button><button class="btn btn-quiet" data-act="dsDrawer">기획 서랍 열기</button></div>`)}
       ${dsRow('움직임', '화면 전환은 블러 디졸브, 목록은 순차 등장, 버튼은 누른 자리에서 물결이 퍼져요', `<div class="ds-line"><button class="btn btn-main" data-act="dsAnim">다시 보기</button><div class="ds-anim" data-key="anim-${ds.anim || 0}"><span class="anim" style="animation-delay:0ms">카드</span><span class="anim" style="animation-delay:60ms">카드</span><span class="anim" style="animation-delay:120ms">카드</span></div></div>
         <p class="hint">움직임 줄이기 설정이면 이동 없이 투명도만 바뀌어요.</p>`)}
       </div>`;
@@ -1265,6 +1271,7 @@
     alert: { txt: '흰 글자', min: 4.5, ratio: () => contrast(palCur('alert'), '#FFFFFF') },
     ink: { txt: '글자와 바탕', min: 4.5, ratio: () => contrast(palCur('ink'), palCur('bg')) },
     bg: { txt: '글자와 바탕', min: 4.5, ratio: () => contrast(palCur('ink'), palCur('bg')) },
+    accent: { txt: '흰 바탕 글자', min: 4.5, ratio: () => contrast(palCur('accent'), '#FFFFFF') },
   };
   function palWarn() {
     document.querySelectorAll('[data-warn]').forEach((el) => {
@@ -1602,7 +1609,7 @@
         : `<p class="tour-act">${el && el.disabled ? '버튼이 눌리게 바뀌면 눌러 주세요.' : '강조한 버튼을 직접 눌러 보세요.'} 다음을 누르면 대신 눌러 드려요.</p>`;
       pop.innerHTML = `
         <div class="tour-top"><span class="tour-count"><span class="tour-g">${esc(grp.g)}</span> <b>${i - grp.a + 1}</b> / ${grp.b - grp.a + 1}<span class="tour-all">전체 ${i + 1} / ${n}</span></span>
-          <button type="button" class="btn btn-line btn-sm tour-x" data-tour="close" aria-label="사용법 안내 끄기">${ICON.x}안내 끄기</button></div>
+          <button type="button" class="btn btn-quiet btn-sm tour-x" data-tour="close" aria-label="사용법 안내 끄기">${ICON.x}안내 끄기</button></div>
         <h3 id="tourTitle">${esc(st.title)}</h3><p>${esc(st.body)}</p>${actNote}
         <div class="tour-dots" role="group" aria-label="${esc(grp.g)} 단계로 바로 가기">${STEPS.slice(grp.a, grp.b + 1).map((_, k0) => { const k = grp.a + k0; return `<button type="button" class="${k === i ? 'on' : k < i ? 'seen' : ''}" data-tour="dot" data-i="${k}" aria-label="${esc(grp.g)} ${k0 + 1}단계${k === i ? ', 지금 단계' : ''}"${k === i ? ' aria-current="step"' : ''}></button>`; }).join('')}</div>
         <div class="tour-nav"><button type="button" class="btn btn-sub btn-sm" data-tour="prev" ${i === 0 ? 'disabled' : ''}>${ICON.back}이전</button>
@@ -1835,7 +1842,7 @@
     const host = document.createElement('span'); host.className = 'ripple-host';
     Object.assign(host.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: cs.borderRadius });
     const d = Math.hypot(Math.max(e.clientX - r.left, r.right - e.clientX), Math.max(e.clientY - r.top, r.bottom - e.clientY)) * 2;
-    const dark = btn.classList.contains('btn-main') || btn.classList.contains('on');
+    const dark = btn.classList.contains('btn-main') || btn.classList.contains('btn-on') || btn.classList.contains('on');
     host.innerHTML = `<span class="ripple${dark ? ' light' : ''}" style="width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px"></span>`;
     document.body.appendChild(host);
     setTimeout(() => host.remove(), 620);
@@ -1881,7 +1888,7 @@
   /* ───────── 확인 창 ───────── */
   function modal({ title, body, ok, okClass = 'btn-main', onOk }) {
     const back = document.createElement('div'); back.className = 'modal-back';
-    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="row"><button class="btn btn-line" data-m="cancel">닫기</button><button class="btn ${okClass}" data-m="ok">${esc(ok)}</button></div></div>`;
+    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body}<div class="row"><button class="btn btn-quiet" data-m="cancel">닫기</button><button class="btn ${okClass}" data-m="ok">${esc(ok)}</button></div></div>`;
     $('#modalRoot').appendChild(back);
     requestAnimationFrame(() => back.classList.add('show'));
     const close = () => { back.classList.remove('show'); setTimeout(() => back.remove(), 300); document.removeEventListener('keydown', onKey); };
