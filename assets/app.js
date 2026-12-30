@@ -1907,7 +1907,8 @@
   function setRole(role, to) {
     role = validRole(role);
     S.role = role; save();
-    const target = to || (route() !== 'home' && can(route()) ? route() : D.ROLES[role].home);
+    const cur = route(); // 'DS' 같은 공통 화면은 역할 화면 목록에 없어서 그대로 둔다
+    const target = to || (cur === 'DS' ? 'DS' : cur !== 'home' && cur !== 'login' && can(cur) ? cur : D.ROLES[role].home);
     toast(`${j(role, '로')} 바꿨어요`);
     if (target === route()) render(); else go(target);
   }

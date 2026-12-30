@@ -124,18 +124,18 @@ b, strong { font-weight: 600; }
 /* 선택된 상태 표시(역할 고르기·머리띠 디자인시스템 버튼)는 행동 버튼이 아니라서 주색 그대로 */
 .btn-on { background: var(--main); color: #fff; }
 /* 머리띠·사이드바 보조 버튼: 테두리 없이 연한 면과 남색 글자 */
-.btn-quiet { background: var(--tint); color: var(--ink); border-color: transparent; }
-.btn-sub { background: var(--tint); color: var(--main); border-color: var(--tint-2); }
-.btn-alert { background: var(--surface); color: var(--alert); border-color: color-mix(in srgb, var(--alert) 35%, #fff); }
+/* 보조 버튼(.btn-sub)도 같은 모양 — 공통 클래스에서 한 번에 맞춘다 */
+.btn-quiet, .btn-sub { background: var(--tint); color: var(--ink); border-color: transparent; }
+/* 경고 버튼: 옅은 빨강 면에 빨강 글자, 테두리 없음 */
+.btn-alert { background: var(--alert-tint); color: var(--alert); border-color: transparent; }
 .btn-sm { height: 26px; padding: 0 10px; font-size: 11px; border-radius: 7px; }
 .btn-lg { height: 40px; padding: 0 20px; font-size: 13px; }
 .btn:disabled, .btn.is-off { background: var(--off-bg); color: var(--off); border-color: var(--off-bg); cursor: not-allowed; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) {
   .btn-main:hover:not(:disabled) { background: color-mix(in srgb, var(--navy) 78%, #000); box-shadow: 0 4px 12px color-mix(in srgb, var(--navy) 22%, transparent); }
-  .btn-quiet:hover:not(:disabled) { background: var(--tint-2); }
+  .btn-quiet:hover:not(:disabled), .btn-sub:hover:not(:disabled) { background: var(--tint-2); }
   .btn-on:hover:not(:disabled) { background: var(--main-deep); box-shadow: 0 4px 12px color-mix(in srgb, var(--main) 22%, transparent); }
-  .btn-sub:hover:not(:disabled) { background: var(--tint-2); }
-  .btn-alert:hover:not(:disabled) { background: var(--alert-tint); }
+  .btn-alert:hover:not(:disabled) { background: color-mix(in srgb, var(--alert) 15%, #fff); }
 }
 .btn:focus-visible, .seg button:focus-visible, .navlink:focus-visible { outline: 2px solid var(--sub); outline-offset: 2px; }
 
@@ -875,7 +875,7 @@ body:not(.show-ids) .navlink .nid { display: none; }
 .chart-tip.show { opacity: 1; }
 .empty.denied .denied-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); color: var(--main); }
 .empty.denied .denied-ic svg { width: 18px; height: 18px; }
-.stat .delta { font-size: 11px; font-weight: 600; color: var(--accent); margin-top: 2px; transition: color 300ms var(--ease-out); }
+.stat .delta { font-size: 11px; font-weight: 600; color: var(--navy); margin-top: 2px; transition: color 300ms var(--ease-out); }
 /* 관리자 대시보드 수치 표 — 응시자 미니 막대, 합격률 평균 대비 색, 연도 경계선 */
 .dash-table .tk { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; width: 96px; }
 .dash-table .tk b { font-weight: 400; }
